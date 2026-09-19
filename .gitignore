@@ -1,0 +1,18 @@
+/target
+**/*.rs.bk
+Cargo.lock
+*.pdb
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+
+# Kilo Code local state
+.kilo/

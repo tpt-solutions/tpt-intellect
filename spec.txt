@@ -1,0 +1,850 @@
+# TPT Intellect
+
+## Structured Intelligence Primitive for High-Performance Software
+
+**Repository:** `github.com/tpt-solutions/tpt-intellect`
+**Crate prefix:** `tpt-intellect-*`
+**License:** MIT OR Apache-2.0
+**Language:** Rust
+**Status:** Foundational / Experimental
+
+---
+
+## 1. Purpose
+
+`tpt-intellect` is a Rust-native structured intelligence runtime designed to make probabilistic intelligence a first-class computational primitive.
+
+The project is inspired by the observation that many software systems do not require an AI system to generate text. They require an intelligent system to:
+
+* classify
+* choose
+* rank
+* score
+* estimate
+* predict
+* detect
+* compare
+* route
+* evaluate
+* abstain
+* determine confidence
+* combine evidence
+
+`tpt-intellect` provides the execution architecture for these operations without requiring natural-language generation.
+
+The project must remain independent of any specific AI vendor, model architecture, inference provider, or cloud service.
+
+---
+
+## 2. Core Principle
+
+Traditional AI integration commonly follows:
+
+```
+structured data
+    ↓
+prompt construction
+    ↓
+generative model
+    ↓
+generated tokens
+    ↓
+parsing
+    ↓
+validation
+    ↓
+application logic
+```
+
+`tpt-intellect` instead targets:
+
+```
+structured state
+    ↓
+intelligence primitive
+    ↓
+typed probabilistic result
+    ↓
+deterministic application logic
+```
+
+The intelligence system should produce structured results directly.
+
+---
+
+## 3. Goals
+
+### Primary Goals
+
+1. Provide a universal abstraction for structured intelligence.
+2. Make probabilistic decisions first-class computational values.
+3. Support extremely low-latency decision workloads.
+4. Support large numbers of independent decisions in parallel.
+5. Support local, remote and embedded intelligence backends.
+6. Support neural, statistical and future intelligence architectures.
+7. Separate intelligence from deterministic execution.
+8. Provide explicit uncertainty and confidence.
+9. Support abstention when the system lacks sufficient confidence.
+10. Integrate naturally with `tpt-axiom`.
+11. Integrate naturally with `tpt-augur`.
+12. Provide a stable Rust API suitable for use as infrastructure.
+
+---
+
+## 4. Non-Goals
+
+`tpt-intellect` is not intended to be:
+
+* a general-purpose chatbot
+* a replacement for LLMs
+* a text-generation framework
+* an agent framework
+* a prompt-engineering framework
+* a conventional ML framework
+* a general-purpose tensor framework
+* a replacement for `tpt-infer`
+* a replacement for `tpt-augur`
+* tied to Jev or TypeSafe
+* tied to any commercial model provider
+
+Natural-language generation may be supported through adapters in the future, but it is not the core abstraction.
+
+---
+
+## 5. Conceptual Model
+
+The fundamental operation is:
+
+```
+Intelligence(Input, Question) → Probabilistic Decision
+```
+
+For example:
+
+```
+Input:
+    customer
+    job history
+    quote
+    weather
+    location
+
+Question:
+    "Which technician should receive this job?"
+
+Result:
+
+    Technician A: 0.71
+    Technician B: 0.19
+    Technician C: 0.07
+    Abstain:      0.03
+```
+
+The application then decides what to do with that result.
+
+`tpt-intellect` does not automatically execute the business action.
+
+---
+
+## 6. Intelligence Primitive
+
+The core primitive should support several classes of operation.
+
+### Binary
+
+```
+YES / NO
+TRUE / FALSE
+ACCEPT / REJECT
+SAFE / UNSAFE
+```
+
+### Choice
+
+```
+choose one of N candidates
+```
+
+### Ranking
+
+```
+rank N candidates
+```
+
+### Score
+
+```
+produce a numerical score
+```
+
+### Estimate
+
+```
+estimate a value or distribution
+```
+
+### Classification
+
+```
+assign one or more categories
+```
+
+### Prediction
+
+```
+estimate future or unknown state
+```
+
+### Detection
+
+```
+identify whether a condition exists
+```
+
+### Comparison
+
+```
+compare two or more alternatives
+```
+
+### Routing
+
+```
+select an appropriate backend, action or destination
+```
+
+### Abstention
+
+```
+explicitly indicate insufficient confidence.
+```
+
+---
+
+## 7. Typed Result Model
+
+Results should be represented using structured types rather than generated text.
+
+Conceptually:
+
+```
+Decision<T>
+Distribution<T>
+Score<T>
+Estimate<T>
+Classification<T>
+Ranking<T>
+Abstention
+```
+
+The canonical uncertainty representation should be provided by `tpt-axiom`.
+
+`tpt-intellect` should consume and produce Axiom-compatible values rather than inventing a competing probability type system.
+
+---
+
+## 8. Intelligence Request
+
+A request should contain:
+
+* structured input
+* decision/problem type
+* candidate set where applicable
+* constraints
+* optional context
+* optional evidence
+* requested output type
+* confidence requirements
+* latency requirements
+* backend requirements
+* resource constraints
+
+The request must be serialisable.
+
+---
+
+## 9. Intelligence Response
+
+A response should contain:
+
+* typed result
+* probabilities/scores where applicable
+* confidence
+* abstention state
+* backend identifier
+* model identifier where applicable
+* latency information
+* provenance
+* optional diagnostics
+* optional calibration metadata
+
+The application must be able to ignore optional metadata without losing the semantic result.
+
+---
+
+## 10. Backend Architecture
+
+`tpt-intellect` must define a backend abstraction.
+
+Conceptually:
+
+```
+IntelligenceBackend
+```
+
+Possible implementations include:
+
+```
+Native statistical backend
+Neural model backend
+Local model backend
+Remote model backend
+Jev-compatible backend
+TPT-native intelligence backend
+Ensemble backend
+Human/external evidence backend
+```
+
+The core library must not depend on any specific implementation.
+
+---
+
+## 11. Backend Capabilities
+
+Backends should advertise capabilities such as:
+
+* binary decisions
+* categorical decisions
+* ranking
+* scoring
+* estimation
+* classification
+* multimodal input
+* batching
+* streaming
+* GPU execution
+* CPU execution
+* deterministic execution
+* probabilistic execution
+* uncertainty estimation
+* abstention
+* calibration
+* maximum input size
+* maximum output size
+* supported data types
+
+Applications should be able to select a backend based on these capabilities.
+
+---
+
+## 12. Backend Selection
+
+The runtime should support policies such as:
+
+```
+fastest available backend
+
+cheapest available backend
+
+highest-confidence backend
+
+local-only backend
+
+GPU-only backend
+
+privacy-constrained backend
+
+quality-first backend
+
+latency-constrained backend
+```
+
+Backend selection itself may eventually be performed by another intelligence primitive.
+
+---
+
+## 13. Cascaded Intelligence
+
+Support multi-stage decision pipelines.
+
+Example:
+
+```
+cheap model
+    ↓
+confidence sufficient?
+   / \
+ yes   no
+  ↓     ↓
+result  stronger model
+          ↓
+      result
+```
+
+This allows expensive intelligence to be used only when necessary.
+
+---
+
+## 14. Ensemble Intelligence
+
+Support multiple intelligence backends producing independent results.
+
+Example:
+
+```
+Model A ─┐
+Model B ─┼→ combination → Decision<T>
+Model C ─┘
+```
+
+Combination strategies should remain pluggable.
+
+Potential strategies include:
+
+* weighted voting
+* probability averaging
+* Bayesian combination
+* confidence-weighted combination
+* learned combination
+
+---
+
+## 15. Parallelism
+
+Parallel independent decisions are a fundamental workload.
+
+The runtime should support:
+
+```
+Decision 1 ─┐
+Decision 2 ─┤
+Decision 3 ─┼→ parallel execution
+Decision 4 ─┤
+Decision N ─┘
+```
+
+The architecture should minimise:
+
+* serial token generation
+* repeated model initialisation
+* unnecessary memory movement
+* allocation
+* serial request overhead
+
+---
+
+## 16. Batching
+
+Support batching of compatible requests.
+
+Batching should be possible across:
+
+* identical questions
+* different questions sharing a model
+* multiple candidates
+* multiple inputs
+* multiple time steps
+
+The runtime should expose batching without forcing applications to understand backend-specific implementation details.
+
+---
+
+## 17. Streaming
+
+Support streaming intelligence where useful.
+
+Potential applications include:
+
+* sensor processing
+* robotics
+* real-time routing
+* audio/video
+* telemetry
+* fraud detection
+* industrial monitoring
+
+Streaming must preserve bounded memory and predictable latency where possible.
+
+---
+
+## 18. Deterministic Boundary
+
+`tpt-intellect` must clearly distinguish:
+
+```
+probabilistic inference
+         ↓
+typed result
+         ↓
+deterministic policy
+         ↓
+action
+```
+
+The intelligence primitive must not silently execute arbitrary application actions.
+
+Applications remain responsible for deterministic consequences.
+
+---
+
+## 19. Safety and Abstention
+
+Every intelligence backend should be capable of explicitly representing:
+
+```
+confident answer
+
+uncertain answer
+
+insufficient information
+
+unsupported request
+
+backend failure
+```
+
+Abstention must be a valid result, not an error disguised as a prediction.
+
+---
+
+## 20. Calibration
+
+The system should distinguish:
+
+* accuracy
+* confidence
+* probability
+* calibration
+
+Backends should expose calibration information when available.
+
+Benchmarking must measure calibration rather than relying solely on accuracy.
+
+---
+
+## 21. Provenance
+
+Results should optionally record:
+
+* backend
+* model
+* model version
+* input version
+* request identifier
+* execution timestamp
+* inference configuration
+* random seed where applicable
+* supporting evidence
+* transformation history
+
+This enables reproducibility and auditing.
+
+---
+
+## 22. Verification
+
+`tpt-intellect` should expose verification boundaries.
+
+The project should support future integration with:
+
+* deterministic validators
+* formal verification
+* reproducible inference
+* cryptographic verification
+* zero-knowledge proofs
+
+Proof systems must remain optional.
+
+---
+
+## 23. Axiom Integration
+
+`tpt-intellect` should use `tpt-axiom` for:
+
+* probabilities
+* distributions
+* confidence
+* uncertainty
+* evidence
+* decisions
+* provenance
+
+`tpt-intellect` should not duplicate Axiom's mathematical type system.
+
+---
+
+## 24. Augur Integration
+
+`tpt-intellect` should support `tpt-augur` as a probabilistic reasoning backend.
+
+Augur provides:
+
+* probabilistic programming
+* Bayesian inference
+* statistical inference
+* sampling
+* probabilistic IR
+
+`tpt-intellect` provides the higher-level intelligence execution abstraction.
+
+---
+
+## 25. TPT Infer Integration
+
+`tpt-infer` may provide model execution for neural/learned models.
+
+The intended relationship is:
+
+```
+tpt-infer
+    ↓
+model execution
+
+tpt-intellect
+    ↓
+intelligence execution
+```
+
+`tpt-intellect` should not duplicate the model runtime responsibilities of `tpt-infer`.
+
+---
+
+## 26. Intelligence IR
+
+A future intermediate representation should be investigated.
+
+The IR may represent:
+
+* inputs
+* questions
+* candidate sets
+* constraints
+* decision operations
+* evidence
+* uncertainty
+* backend requirements
+* composition
+* verification requirements
+
+Potential future pipeline:
+
+```
+application
+    ↓
+Intelligence IR
+    ↓
+optimisation
+    ↓
+backend selection
+    ↓
+execution
+    ↓
+Axiom result
+```
+
+This should remain experimental until the core abstraction is proven.
+
+---
+
+## 27. Hardware Acceleration
+
+The architecture should allow future acceleration through:
+
+* SIMD
+* GPU
+* NPU
+* specialised accelerators
+* CPU vectorisation
+* custom hardware
+
+Hardware-specific functionality must remain behind backend interfaces.
+
+---
+
+## 28. Edge and Embedded Use
+
+The architecture should support constrained environments.
+
+Potential targets:
+
+* desktop
+* server
+* edge devices
+* robotics
+* industrial systems
+* IoT
+* embedded Rust
+* `no_std` components where practical
+
+---
+
+## 29. Performance Philosophy
+
+Performance is a core design requirement.
+
+Priorities:
+
+1. low latency
+2. high throughput
+3. batch efficiency
+4. parallel execution
+5. low allocation
+6. predictable memory use
+7. efficient data movement
+8. hardware utilisation
+
+Performance claims must always be supported by reproducible benchmarks.
+
+---
+
+## 30. Testing
+
+Testing must cover:
+
+* type correctness
+* probability invariants
+* backend conformance
+* malformed input
+* malformed output
+* abstention
+* confidence behaviour
+* batching
+* parallel execution
+* streaming
+* determinism
+* reproducibility
+* backend failures
+* fallback behaviour
+* performance regressions
+
+Property-based testing should be used extensively.
+
+---
+
+## 31. Security
+
+Security requirements include:
+
+* input validation
+* output validation
+* resource limits
+* memory limits
+* backend isolation
+* remote backend authentication through adapters
+* provenance integrity
+* protection against malicious model outputs
+* protection against malformed intelligence requests
+
+No model output should automatically be treated as trusted executable input.
+
+---
+
+## 32. Interoperability
+
+Support stable interfaces for:
+
+* Rust
+* JSON
+* binary serialisation
+* IPC
+* network services
+* WASM where practical
+* future language bindings
+
+The native Rust API remains the primary interface.
+
+---
+
+## 33. Repository Structure
+
+Initial workspace should be designed around clear separation of concerns.
+
+Potential crates:
+
+```
+tpt-intellect-core
+tpt-intellect-types
+tpt-intellect-backend
+tpt-intellect-runtime
+tpt-intellect-batch
+tpt-intellect-stream
+tpt-intellect-ensemble
+tpt-intellect-policy
+tpt-intellect-ir
+tpt-intellect-jev
+tpt-intellect-axiom
+tpt-intellect-augur
+tpt-intellect-infer
+tpt-intellect-cli
+tpt-intellect-tests
+tpt-intellect-bench
+```
+
+Crates should only be created when justified by actual architectural boundaries.
+
+---
+
+## 34. Relationship to Jev
+
+Jev should be treated as an important external reference implementation demonstrating the value of non-generative structured intelligence.
+
+`tpt-intellect` must not clone Jev's API or architecture unnecessarily.
+
+Instead, Jev should be treated as:
+
+```
+one possible intelligence backend
+```
+
+The TPT abstraction should be capable of expressing a broader class of intelligence operations.
+
+---
+
+## 35. Long-Term Vision
+
+The long-term goal is for structured intelligence to become as ordinary in software as:
+
+* sorting
+* searching
+* parsing
+* optimisation
+* numerical computation
+* database queries
+
+Applications should eventually be able to express:
+
+```
+"choose the most appropriate action"
+```
+
+or:
+
+```
+"estimate the probability of this state"
+```
+
+without needing to understand:
+
+* prompts
+* tokens
+* model-specific APIs
+* inference infrastructure
+* vendor-specific protocols
+
+The application asks an intelligence primitive.
+
+The runtime selects and executes an appropriate intelligence backend.
+
+The result is returned as a typed probabilistic value.
+
+The application remains deterministic and in control.
+
+---
+
+## 36. Design Principle
+
+The central principle of `tpt-intellect` is:
+
+> **Intelligence should be a computational primitive, not a text-generation side effect.**
+
+The system should make intelligent decisions composable, typed, probabilistic, observable, verifiable and efficient.
