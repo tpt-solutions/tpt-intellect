@@ -1,0 +1,118 @@
+                    APPLICATION
+                         │
+                         ▼
+                ┌─────────────────┐
+                │   INTELLECT     │
+                │                 │
+                │ orchestration   │
+                │ budgets         │
+                │ routing         │
+                │ policies        │
+                └────────┬────────┘
+                         │
+       ┌─────────────────┼─────────────────┐
+       ▼                 ▼                 ▼
+ Candidate          Cache /          Information
+ Reduction         Memoisation          Gain
+       │                 │                 │
+       └─────────────────┼─────────────────┘
+                         ▼
+                    Batching
+                         │
+                         ▼
+                 Intelligence
+                  Backend(s)
+                         │
+          ┌──────────────┼──────────────┐
+          ▼              ▼              ▼
+       Intellect        Augur         Infer/Jev
+       models        inference        models
+          │              │              │
+          └──────────────┼──────────────┘
+                         ▼
+                       AXIOM
+                         │
+                         ▼
+                  typed uncertainty
+
+
+
+
+
+                    10,000 customers
+                           │
+                           ▼
+                  deterministic filters
+                           │
+                         2,000
+                           │
+                           ▼
+                     cache lookup
+                           │
+                       1,200 hit
+                           │
+                           ▼
+                       800 remain
+                           │
+                           ▼
+                    candidate reduction
+                           │
+                         100
+                           │
+                           ▼
+                      batching
+                           │
+                           ▼
+                 specialist model
+                           │
+                   confidence check
+                       /       \
+                    high        low
+                     │            │
+                   done       information gain
+                                  │
+                           worth investigating?
+                              /        \
+                            no          yes
+                            │            │
+                          done       stronger model
+                                          │
+                                          ▼
+                                        LLM
+
+
+
+
+                         APPLICATION
+                              │
+                              ▼
+                    ┌───────────────────┐
+                    │   TPT INTELLECT   │
+                    │                   │
+                    │ Intelligence      │
+                    │ orchestration     │
+                    │                   │
+                    │ • budgets         │
+                    │ • caching         │
+                    │ • routing         │
+                    │ • candidate       │
+                    │   reduction       │
+                    │ • batching        │
+                    │ • escalation      │
+                    │ • information     │
+                    │   gain            │
+                    │ • early exit      │
+                    └─────────┬─────────┘
+                              │
+             ┌────────────────┼────────────────┐
+             ▼                ▼                ▼
+          AXIOM             AUGUR           INFER
+       uncertainty       probability       model runtime
+             │                │                │
+             └────────────────┼────────────────┘
+                              │
+                       MODEL BACKENDS
+                              │
+             ┌────────────────┼────────────────┐
+             ▼                ▼                ▼
+          TPT models        Jev          Frontier LLM

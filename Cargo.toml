@@ -1,0 +1,65 @@
+# tpt-intellect — Structured Intelligence Primitive for High-Performance Software.
+#
+# Dual-licensed MIT OR Apache-2.0.  Copyright TPT Solutions.
+#
+# Workspace layout:
+#   crates/intellect-core    — request/response/decision types (Phase 1 deliverable)
+#   crates/intellect-cache   — canonical request identity + decision memoisation (Phase 2)
+#   crates/intellect-backend — backend contract + reference backend (Phases 3–4)
+#   crates/intellect-batch   — batch + parallel dispatch (Phase 5)
+#   crates/intellect-reduce  — candidate reduction (Phase 6)
+#   crates/intellect-policy  — policies, cascades, information-aware budgeting (Phase 7)
+#   crates/intellect-ensemble — ensemble backends + combination strategies (Phase 8)
+#   crates/tpt-intellect     — umbrella crate re-exporting the public prelude
+
+[workspace]
+resolver = "2"
+members = [
+    "crates/intellect-core",
+    "crates/intellect-cache",
+    "crates/intellect-backend",
+    "crates/intellect-batch",
+    "crates/intellect-reduce",
+    "crates/intellect-policy",
+    "crates/intellect-ensemble",
+    "crates/tpt-intellect",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+authors = ["TPT Solutions"]
+repository = "https://github.com/tpt-solutions/tpt-intellect"
+homepage = "https://github.com/tpt-solutions/tpt-intellect"
+documentation = "https://docs.rs/tpt-intellect"
+keywords = ["intelligence", "decision", "probability", "inference", "rust"]
+categories = ["algorithms", "science", "mathematics"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = "warn"
+
+[workspace.dependencies]
+intellect-core = { version = "0.1.0", path = "crates/intellect-core" }
+intellect-cache = { version = "0.1.0", path = "crates/intellect-cache" }
+intellect-backend = { version = "0.1.0", path = "crates/intellect-backend" }
+intellect-batch = { version = "0.1.0", path = "crates/intellect-batch" }
+intellect-reduce = { version = "0.1.0", path = "crates/intellect-reduce" }
+intellect-policy = { version = "0.1.0", path = "crates/intellect-policy" }
+intellect-ensemble = { version = "0.1.0", path = "crates/intellect-ensemble" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+proptest = "1"
+criterion = "0.5"
+
+[profile.release]
+lto = "thin"
+
+[profile.bench]
+lto = "thin"
+debug = true

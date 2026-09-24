@@ -1,0 +1,31 @@
+[package]
+name = "intellect-core"
+description = "Core request/response/decision types for tpt-intellect: typed structured intelligence primitives."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+criterion = { workspace = true }
+
+[features]
+default = []
+serde = ["dep:serde"]
+
+[[bench]]
+name = "decision_bench"
+harness = false
