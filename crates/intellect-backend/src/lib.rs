@@ -75,6 +75,7 @@ pub use config::BackendConfig;
 pub use conformance::{
     ConformanceCheck, ConformanceReport, ProbeSet, assert_conformance, verify_conformance,
 };
+pub use convert::{RequestEncoder, ResponseDecoder};
 pub use error::BackendError;
 pub use health::Health;
 pub use reference::{ReferenceBackend, ReferenceConfig};

@@ -136,7 +136,9 @@ pub mod json {
         Ok(())
     }
 
-    fn kind_name(kind: intellect_core::DecisionKind) -> &'static str {
+    /// The protocol name for a decision kind (the `"kind"` field of the wire envelope).
+    #[must_use]
+    pub fn kind_name(kind: intellect_core::DecisionKind) -> &'static str {
         use intellect_core::DecisionKind::*;
         match kind {
             Binary => "binary",

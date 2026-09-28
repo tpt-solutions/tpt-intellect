@@ -17,6 +17,7 @@ workspace = true
 
 [dependencies]
 serde = { workspace = true, optional = true }
+tpt-axiom-core = { git = "https://github.com/tpt-solutions/tpt-axiom.git", optional = true }
 
 [dev-dependencies]
 proptest = { workspace = true }
@@ -25,6 +26,7 @@ criterion = { workspace = true }
 [features]
 default = []
 serde = ["dep:serde"]
+axiom = ["dep:tpt-axiom-core"]
 
 [[bench]]
 name = "decision_bench"

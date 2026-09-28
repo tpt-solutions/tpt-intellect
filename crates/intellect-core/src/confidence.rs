@@ -140,6 +140,68 @@ impl ConfidenceRequirement {
     }
 }
 
+/// The realised `tpt-axiom` seam (todo.md Phase 1/17; spec §23).
+///
+/// A [`tpt_axiom_core::Fuzzy<f64>`] carries a measured quantity — a mean plus variance
+/// with first-order error propagation. When that mean is a trust score or outcome
+/// likelihood in `[0.0, 1.0]`, it converts into this crate's validated types; the
+/// one-sigma spread stays available on the `Fuzzy` for callers who want the uncertainty
+/// band alongside the point value.
+#[cfg(feature = "axiom")]
+pub mod axiom {
+    use super::{Confidence, InvalidProbability, Probability};
+    use tpt_axiom_core::Fuzzy;
+
+    /// Converts a fuzzy quantity into a confidence: the mean is the trust value and must
+    /// land in `[0.0, 1.0]`.
+    ///
+    /// # Errors
+    /// [`InvalidProbability`] when the fuzzy mean is outside `[0.0, 1.0]` or non-finite.
+    impl TryFrom<Fuzzy<f64>> for Confidence {
+        type Error = InvalidProbability;
+
+        fn try_from(fuzzy: Fuzzy<f64>) -> Result<Self, Self::Error> {
+            Confidence::new(fuzzy.mean())
+        }
+    }
+
+    /// Converts a fuzzy quantity into a probability: the mean is the likelihood and must
+    /// land in `[0.0, 1.0]`.
+    ///
+    /// # Errors
+    /// [`InvalidProbability`] when the fuzzy mean is outside `[0.0, 1.0]` or non-finite.
+    impl TryFrom<Fuzzy<f64>> for Probability {
+        type Error = InvalidProbability;
+
+        fn try_from(fuzzy: Fuzzy<f64>) -> Result<Self, Self::Error> {
+            Probability::new(fuzzy.mean())
+        }
+    }
+}
+
+#[cfg(all(test, feature = "axiom"))]
+mod axiom_tests {
+    use super::*;
+    use tpt_axiom_core::Fuzzy;
+
+    #[test]
+    fn fuzzy_mean_converts_to_confidence_and_probability() {
+        let measurement = Fuzzy::new(0.85, 0.01);
+        let confidence = Confidence::try_from(Fuzzy::new(0.85, 0.01)).unwrap();
+        assert!((confidence.value() - 0.85).abs() < 1e-12);
+
+        let _ = measurement;
+        let probability = Probability::try_from(Fuzzy::new(0.3, 0.02)).unwrap();
+        assert!((probability.value() - 0.3).abs() < 1e-12);
+    }
+
+    #[test]
+    fn fuzzy_mean_out_of_range_is_rejected() {
+        assert!(Confidence::try_from(Fuzzy::new(1.5, 0.0)).is_err());
+        assert!(Probability::try_from(Fuzzy::new(f64::NAN, 0.0)).is_err());
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -35,3 +35,11 @@ harness = false
 [[bench]]
 name = "scaling"
 harness = false
+
+[[bench]]
+name = "bandwidth"
+harness = false
+
+[[bench]]
+name = "simd_probe"
+harness = false

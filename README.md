@@ -26,7 +26,7 @@ specific model vendor. See `spec.txt` §4 for the full list of non-goals.
 
 ## Status
 
-Foundational / experimental, pre-`0.1.0`. Phases 0–7 are complete: repository foundation,
+Foundational / experimental, pre-`0.1.0`. Phases 0–19 are complete: repository foundation,
 core request/response/decision types, the intelligence cache (canonical request identity,
 deterministic keys, bounded in-memory memoisation with TTL, optional persistence), the
 backend architecture (`IntelligenceBackend` contract, capability vocabulary, selection,
@@ -47,6 +47,15 @@ crates/intellect-backend — backend contract, conformance suite, deterministic 
 crates/intellect-batch   — request batches, compatible-request grouping, parallel dispatch
 crates/intellect-reduce  — provenance-tracking candidate sets, filtering, top-K, staged reduction
 crates/intellect-policy  — policies, escalation cascades, information-gain gating, budgets
+crates/intellect-ensemble — ensemble backends + pluggable combination strategies
+crates/intellect-remote  — remote protocol, transports, adapters, Jev reference
+crates/intellect-specialist — specialist metadata, calibration, evaluation gating
+crates/intellect-stream  — bounded streaming intelligence with backpressure
+crates/intellect-provenance — decision provenance, confidence semantics, replay digests
+crates/intellect-ir      — intelligence IR: plan, validate, optimise, execute
+crates/intellect-guards  — request limits, validation, timeouts, fuzz targets
+crates/intellect-verify  — replay verification, proof bundles, attestation
+crates/intellect-test-support — internal allocation-counting test helpers
 crates/tpt-intellect     — umbrella crate re-exporting the public prelude
 ```
 
@@ -54,6 +63,9 @@ Try the end-to-end pipeline:
 
 ```sh
 cargo run -p intellect-backend --example reference_pipeline
+cargo run -p intellect-remote --features serde --bin jev_service   # Jev-pattern service
+cargo run -p intellect-stream --example telemetry_monitor          # sensor workload
+cargo run -p tpt-intellect --example erp_decision                  # ERP approval demo
 cargo bench -p intellect-batch      # latency / throughput / scaling suites
 ```
 

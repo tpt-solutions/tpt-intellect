@@ -23,7 +23,16 @@ intellect-batch = { workspace = true }
 intellect-reduce = { workspace = true }
 intellect-policy = { workspace = true }
 intellect-ensemble = { workspace = true }
+intellect-remote = { workspace = true }
+intellect-specialist = { workspace = true }
+intellect-stream = { workspace = true }
+intellect-provenance = { workspace = true }
+intellect-ir = { workspace = true }
+intellect-guards = { workspace = true }
+intellect-verify = { workspace = true }
 
 [features]
 default = []
-serde = ["intellect-core/serde", "intellect-cache/serde", "intellect-backend/serde"]
+serde = ["intellect-core/serde", "intellect-cache/serde", "intellect-backend/serde", "intellect-remote/serde", "intellect-provenance/serde", "intellect-ir/serde", "intellect-verify/serde"]
+axiom = ["intellect-core/axiom"]
+infer = ["intellect-remote/infer"]

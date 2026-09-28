@@ -400,6 +400,17 @@ impl CanonicalRequest {
         self.local_only
     }
 
+    /// Computes the canonical request digest under the stability contract of
+    /// `digest::Fnv1a`: the same request always yields the same digest, across processes
+    /// and releases. This is the input-side key for replay verification.
+    #[must_use]
+    pub fn digest(&self) -> u64 {
+        let mut digest = Fnv1a::new();
+        digest.write_str("tpt-intellect/request/1");
+        self.feed(&mut digest);
+        digest.finish()
+    }
+
     pub(crate) fn feed(&self, digest: &mut Fnv1a) {
         self.input.feed(digest);
         feed_decision_kind(digest, self.question);

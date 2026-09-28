@@ -107,6 +107,14 @@ fn effective_weight<T>(member: &MemberResponse<T>, confidence_weighted: bool) ->
     }
 }
 
+/// The total effective weight across members.
+fn total_weight<T>(
+    responses: &[MemberResponse<T>],
+    weight_of: &dyn Fn(&MemberResponse<T>) -> f64,
+) -> f64 {
+    responses.iter().map(weight_of).sum()
+}
+
 /// A weighted mean over members; zero total weight yields zero.
 fn weighted_mean<T>(
     responses: &[MemberResponse<T>],
@@ -120,11 +128,7 @@ fn weighted_mean<T>(
         total += w * value(member);
         weight += w;
     }
-    if weight <= 0.0 {
-        0.0
-    } else {
-        total / weight
-    }
+    if weight <= 0.0 { 0.0 } else { total / weight }
 }
 
 /// Highest-scoring index, first on ties.
@@ -174,13 +178,18 @@ fn vote_binary<T>(responses: &[MemberResponse<T>]) -> Result<Decision<T>, Ensemb
     ))
 }
 
-fn vote_choice<T: Clone + PartialEq>(responses: &[MemberResponse<T>]) -> Result<Decision<T>, EnsembleError> {
+fn vote_choice<T: Clone + PartialEq>(
+    responses: &[MemberResponse<T>],
+) -> Result<Decision<T>, EnsembleError> {
     // Weighted votes per chosen candidate, in first-seen order for deterministic output.
     let mut candidates: Vec<(T, f64)> = Vec::new();
     let mut total = 0.0;
     for member in responses {
         if let DecisionOutcome::Choice(choice) = &member.response.decision.outcome {
-            match candidates.iter_mut().find(|(value, _)| *value == choice.chosen) {
+            match candidates
+                .iter_mut()
+                .find(|(value, _)| *value == choice.chosen)
+            {
                 Some((_, weight)) => *weight += member.weight,
                 None => candidates.push((choice.chosen.clone(), member.weight)),
             }
@@ -196,7 +205,12 @@ fn vote_choice<T: Clone + PartialEq>(responses: &[MemberResponse<T>]) -> Result<
         .iter()
         .map(|(value, weight)| (value.clone(), Probability::clamped(weight / total)))
         .collect();
-    let best = argmax(&distribution.iter().map(|(_, p)| p.value()).collect::<Vec<_>>());
+    let best = argmax(
+        &distribution
+            .iter()
+            .map(|(_, p)| p.value())
+            .collect::<Vec<_>>(),
+    );
     let confidence = Confidence::new(distribution[best].1.value()).expect("share is in range");
     let chosen = candidates[best].0.clone();
     Ok(Decision::new(
@@ -247,11 +261,9 @@ fn average_distributional<T: Clone + PartialEq>(
                 }
             });
             let probability = Probability::clamped(p_true);
-            let confidence = Confidence::new(weighted_mean(
-                responses,
-                weight_of,
-                |member| member.response.decision.confidence.value(),
-            ))
+            let confidence = Confidence::new(weighted_mean(responses, weight_of, |member| {
+                member.response.decision.confidence.value()
+            }))
             .unwrap_or(Confidence::NONE);
             Ok(Decision::new(
                 DecisionOutcome::Binary(BinaryDecision {
@@ -292,7 +304,9 @@ fn average_distributional<T: Clone + PartialEq>(
                     let mass = weighted_mean(responses, weight_of, |member| {
                         let entries: &[(T, Probability)] = match &member.response.decision.outcome {
                             DecisionOutcome::Choice(choice) => &choice.distribution,
-                            DecisionOutcome::Classification(classification) => &classification.labels,
+                            DecisionOutcome::Classification(classification) => {
+                                &classification.labels
+                            }
                             _ => &[],
                         };
                         entries
@@ -304,11 +318,9 @@ fn average_distributional<T: Clone + PartialEq>(
                 })
                 .collect();
             let best = argmax(&averaged.iter().map(|(_, p)| *p).collect::<Vec<_>>());
-            let confidence = Confidence::new(weighted_mean(
-                responses,
-                weight_of,
-                |member| member.response.decision.confidence.value(),
-            ))
+            let confidence = Confidence::new(weighted_mean(responses, weight_of, |member| {
+                member.response.decision.confidence.value()
+            }))
             .unwrap_or(Confidence::NONE);
             let chosen = averaged[best].0.clone();
             let distribution: Vec<(T, Probability)> = averaged
@@ -325,7 +337,9 @@ fn average_distributional<T: Clone + PartialEq>(
                 ))
             } else {
                 Ok(Decision::new(
-                    DecisionOutcome::Classification(Classification { labels: distribution }),
+                    DecisionOutcome::Classification(Classification {
+                        labels: distribution,
+                    }),
                     confidence,
                 ))
             }
@@ -347,7 +361,7 @@ fn average_score<T>(
         _ => {
             return Err(EnsembleError::Incombinable {
                 reason: "expected score outcomes".to_owned(),
-            })
+            });
         }
     };
     let average = weighted_mean(responses, weight_of, |member| {
@@ -356,11 +370,9 @@ fn average_score<T>(
             _ => 0.0,
         }
     });
-    let confidence = Confidence::new(weighted_mean(
-        responses,
-        weight_of,
-        |member| member.response.decision.confidence.value(),
-    ))
+    let confidence = Confidence::new(weighted_mean(responses, weight_of, |member| {
+        member.response.decision.confidence.value()
+    }))
     .unwrap_or(Confidence::NONE);
     Ok(Decision::new(
         DecisionOutcome::Score(Score::new(min + (max - min) * average, min, max)),
@@ -381,6 +393,11 @@ impl<T: Clone + PartialEq> CombinationStrategy<T> for ProbabilityAveraging {
     fn combine(&self, responses: &[MemberResponse<T>]) -> Result<Decision<T>, EnsembleError> {
         let kind = consistent_kind(responses)?;
         let plain = |member: &MemberResponse<T>| effective_weight(member, false);
+        if total_weight(responses, &plain) <= 0.0 {
+            return Err(EnsembleError::Incombinable {
+                reason: "all member weights are zero".to_owned(),
+            });
+        }
         match kind {
             DecisionKind::Binary | DecisionKind::Choice | DecisionKind::Classification => {
                 average_distributional(responses, kind, &plain)
@@ -406,6 +423,11 @@ impl<T: Clone + PartialEq> CombinationStrategy<T> for ConfidenceWeightedAveragin
     fn combine(&self, responses: &[MemberResponse<T>]) -> Result<Decision<T>, EnsembleError> {
         let kind = consistent_kind(responses)?;
         let by_confidence = |member: &MemberResponse<T>| effective_weight(member, true);
+        if total_weight(responses, &by_confidence) <= 0.0 {
+            return Err(EnsembleError::Incombinable {
+                reason: "all member weights are zero".to_owned(),
+            });
+        }
         match kind {
             DecisionKind::Binary | DecisionKind::Choice | DecisionKind::Classification => {
                 average_distributional(responses, kind, &by_confidence)
@@ -646,7 +668,9 @@ mod tests {
         };
         assert_eq!(choice.chosen, "bob", "bob carries weight 2.0 of 4.0");
         assert!((choice.distribution[0].1.value() - 0.5).abs() < 1e-12);
-        assert_eq!(choice.distribution.len(), 3, "union of all candidates");
+        // Voting unions the *voted* candidates (alice, bob) — full distributions are
+        // the averaging strategies' territory.
+        assert_eq!(choice.distribution.len(), 2);
     }
 
     #[test]
@@ -715,7 +739,10 @@ mod tests {
         let DecisionOutcome::Binary(binary) = &pooled.outcome else {
             panic!();
         };
-        assert!((binary.probability.value() - 0.9).abs() < 1e-9, "geometric mean of equal values is the value");
+        assert!(
+            (binary.probability.value() - 0.9).abs() < 1e-9,
+            "geometric mean of equal values is the value"
+        );
     }
 
     #[test]
@@ -774,7 +801,9 @@ mod tests {
                 ResultMetadata::from_backend(BackendId::new("m")),
             ),
         };
-        let decision = ProbabilityAveraging.combine(&[score(20.0), score(80.0)]).unwrap();
+        let decision = ProbabilityAveraging
+            .combine(&[score(20.0), score(80.0)])
+            .unwrap();
         let DecisionOutcome::Score(combined) = &decision.outcome else {
             panic!();
         };

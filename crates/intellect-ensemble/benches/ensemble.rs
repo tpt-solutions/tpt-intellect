@@ -9,13 +9,14 @@
 #![allow(missing_docs)]
 
 use criterion::{BenchmarkId, Criterion, black_box, criterion_group, criterion_main};
-use intellect_backend::{BackendCapabilities, BackendError, BackendInfo, Health, IntelligenceBackend};
+use intellect_backend::{
+    BackendCapabilities, BackendError, BackendInfo, Health, IntelligenceBackend,
+};
 use intellect_core::{
     BackendId, BinaryDecision, BinaryOutcome, Confidence, Decision, DecisionKind, DecisionOutcome,
     IntelligenceRequest, IntelligenceResponse, Probability, ResultMetadata, StructuredInput, Value,
 };
 use intellect_ensemble::{Ensemble, EnsembleMember, WeightedVoting};
-use std::sync::OnceLock;
 
 /// A trivial deterministic member: hash-derived binary answers (see
 /// `tests/ensemble.rs` for accuracy-bearing members).
@@ -96,10 +97,14 @@ fn request() -> IntelligenceRequest<Value> {
 
 fn ensemble_of(members: usize, sequential: bool) -> Ensemble<'static, Value> {
     // Leak the members for the benchmark's 'static ensemble; benches are process-lifetime.
-    let owned: Vec<BenchMember> = (0..members).map(BenchMember::new).collect();
+    let owned: Vec<BenchMember> = (0..members)
+        .map(|salt| BenchMember::new(salt as u64))
+        .collect();
     let leaked: &'static [BenchMember] = Box::leak(owned.into_boxed_slice());
-    let member_refs: Vec<EnsembleMember<Value>> =
-        leaked.iter().map(EnsembleMember::new).collect();
+    let member_refs: Vec<EnsembleMember<Value>> = leaked
+        .iter()
+        .map(|member| EnsembleMember::new(member))
+        .collect();
     let strategy: &'static WeightedVoting = Box::leak(Box::new(WeightedVoting));
     let ensemble = Ensemble::new(format!("panel-{members}"), member_refs, strategy);
     if sequential {
@@ -118,25 +123,30 @@ fn bench_ensemble_latency(c: &mut Criterion) {
         group.bench_with_input(
             BenchmarkId::new("concurrent", members),
             &request,
-            |b, request| {
-                b.iter(|| black_box(ensemble_peek(&parallel, black_box(request))))
-            },
+            |b, request| b.iter(|| black_box(ensemble_peek(&parallel, black_box(request)))),
         );
         group.bench_with_input(
             BenchmarkId::new("sequential", members),
             &request,
-            |b, request| {
-                b.iter(|| black_box(ensemble_peek(&sequential, black_box(request))))
-            },
+            |b, request| b.iter(|| black_box(ensemble_peek(&sequential, black_box(request)))),
         );
     }
     group.finish();
 }
 
-fn ensemble_peek(ensemble: &Ensemble<'static, Value>, request: &IntelligenceRequest<Value>) -> usize {
+fn ensemble_peek(
+    ensemble: &Ensemble<'static, Value>,
+    request: &IntelligenceRequest<Value>,
+) -> usize {
     ensemble
         .decide(request)
-        .map(|response| response.metadata.diagnostics.as_ref().map_or(0, str::len))
+        .map(|response| {
+            response
+                .metadata
+                .diagnostics
+                .as_ref()
+                .map_or(0, |text| text.len())
+        })
         .unwrap_or(0)
 }
 

@@ -52,7 +52,7 @@ pub mod policy;
 pub mod stats;
 pub mod store;
 
-mod digest;
+pub mod digest;
 mod lru;
 
 pub use cache::{CacheHit, CacheOrigin, DecisionCache};

@@ -10,6 +10,13 @@
 #   crates/intellect-reduce  — candidate reduction (Phase 6)
 #   crates/intellect-policy  — policies, cascades, information-aware budgeting (Phase 7)
 #   crates/intellect-ensemble — ensemble backends + combination strategies (Phase 8)
+#   crates/intellect-remote  — external backends: protocol, transports, adapters (Phase 9)
+#   crates/intellect-specialist — specialist metadata, calibration, evaluation (Phase 10)
+#   crates/intellect-stream  — bounded streaming intelligence (Phase 11)
+#   crates/intellect-provenance — decision provenance, confidence semantics (Phase 12)
+#   crates/intellect-ir      — intelligence IR: plan, validate, optimise, execute (Phase 13)
+#   crates/intellect-guards  — security & reliability guardrails (Phase 15)
+#   crates/intellect-verify  — decision verification & proofs (Phase 16)
 #   crates/tpt-intellect     — umbrella crate re-exporting the public prelude
 
 [workspace]
@@ -22,6 +29,14 @@ members = [
     "crates/intellect-reduce",
     "crates/intellect-policy",
     "crates/intellect-ensemble",
+    "crates/intellect-remote",
+    "crates/intellect-specialist",
+    "crates/intellect-stream",
+    "crates/intellect-provenance",
+    "crates/intellect-ir",
+    "crates/intellect-guards",
+    "crates/intellect-verify",
+    "crates/intellect-test-support",
     "crates/tpt-intellect",
 ]
 
@@ -52,6 +67,13 @@ intellect-batch = { version = "0.1.0", path = "crates/intellect-batch" }
 intellect-reduce = { version = "0.1.0", path = "crates/intellect-reduce" }
 intellect-policy = { version = "0.1.0", path = "crates/intellect-policy" }
 intellect-ensemble = { version = "0.1.0", path = "crates/intellect-ensemble" }
+intellect-remote = { version = "0.1.0", path = "crates/intellect-remote" }
+intellect-specialist = { version = "0.1.0", path = "crates/intellect-specialist" }
+intellect-stream = { version = "0.1.0", path = "crates/intellect-stream" }
+intellect-provenance = { version = "0.1.0", path = "crates/intellect-provenance" }
+intellect-ir = { version = "0.1.0", path = "crates/intellect-ir" }
+intellect-guards = { version = "0.1.0", path = "crates/intellect-guards" }
+intellect-verify = { version = "0.1.0", path = "crates/intellect-verify" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 proptest = "1"

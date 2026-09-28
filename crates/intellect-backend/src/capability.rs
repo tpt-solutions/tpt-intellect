@@ -158,6 +158,12 @@ impl BackendCapabilities {
         self.decision_kinds.contains(&kind)
     }
 
+    /// Returns `true` if the backend runs locally (no network egress).
+    #[must_use]
+    pub fn runs_locally(&self) -> bool {
+        self.runs_locally
+    }
+
     /// Checks whether this backend is *capable* of serving a request with `constraints`.
     ///
     /// Latency bounds (`RequestConstraints::max_latency`) are deliberately **not** checked

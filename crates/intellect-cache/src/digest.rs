@@ -1,10 +1,17 @@
-//! Deterministic byte-wise hashing used to derive [`crate::key::CacheKey`] values.
+//! Deterministic byte-wise hashing used to derive [`crate::key::CacheKey`] values and
+//! provenance digests.
 //!
-//! Cache keys must be reproducible across processes, platforms and compiler versions, so this
+//! Digests must be reproducible across processes, platforms and compiler versions, so this
 //! module deliberately avoids `std::hash::DefaultHasher` (whose algorithm is not guaranteed
 //! stable across Rust releases) and `std::hash::Hasher`'s defaulted `write_*` methods (whose
 //! byte order is endianness-dependent). Everything is written explicitly as little-endian
 //! bytes and mixed with FNV-1a, a well-specified, dependency-free hash.
+//!
+//! # Stability contract
+//!
+//! `Fnv1a`'s output for a given byte sequence is fixed forever: the constants, the mixing
+//! order and the little-endian encodings will not change. Anything durable — cache keys,
+//! provenance digests — may safely persist values produced by this hasher across releases.
 
 /// The FNV-1a offset basis.
 const OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
@@ -14,19 +21,21 @@ const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
 /// A streaming FNV-1a 64-bit digest.
 ///
 /// This is a *non-cryptographic* hash: it defends against accidental collisions (the in-memory
-/// cache additionally verifies stored requests on lookup), not against adversarial key
-/// forgery. Persisted cache entries are content-checked on load for the same reason.
-#[derive(Debug, Clone, Copy)]
-pub(crate) struct Fnv1a(u64);
+/// cache additionally verifies stored requests on lookup), not against adversarial forgery.
+/// Persisted cache entries and provenance records are content-checked on load for the same
+/// reason.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Fnv1a(u64);
 
 impl Fnv1a {
     /// Starts a new digest.
-    pub(crate) fn new() -> Self {
+    #[must_use]
+    pub fn new() -> Self {
         Self(OFFSET_BASIS)
     }
 
     /// Mixes raw bytes into the digest.
-    pub(crate) fn write(&mut self, bytes: &[u8]) {
+    pub fn write(&mut self, bytes: &[u8]) {
         for &byte in bytes {
             self.0 ^= u64::from(byte);
             self.0 = self.0.wrapping_mul(FNV_PRIME);
@@ -34,40 +43,41 @@ impl Fnv1a {
     }
 
     /// Mixes a single byte.
-    pub(crate) fn write_u8(&mut self, value: u8) {
+    pub fn write_u8(&mut self, value: u8) {
         self.write(core::slice::from_ref(&value));
     }
 
     /// Mixes a boolean as one byte (`0` or `1`).
-    pub(crate) fn write_bool(&mut self, value: bool) {
+    pub fn write_bool(&mut self, value: bool) {
         self.write_u8(u8::from(value));
     }
 
     /// Mixes a `u64` in little-endian byte order.
-    pub(crate) fn write_u64(&mut self, value: u64) {
+    pub fn write_u64(&mut self, value: u64) {
         self.write(&value.to_le_bytes());
     }
 
     /// Mixes a `u128` as two little-endian `u64` words, low word first.
-    pub(crate) fn write_u128(&mut self, value: u128) {
+    pub fn write_u128(&mut self, value: u128) {
         self.write_u64(value as u64);
         self.write_u64((value >> 64) as u64);
     }
 
     /// Mixes a length prefix. Every variable-length sequence is prefixed with its length so
     /// that distinct element sequences cannot concatenate to the same byte stream.
-    pub(crate) fn write_len(&mut self, len: usize) {
+    pub fn write_len(&mut self, len: usize) {
         self.write_u64(len as u64);
     }
 
     /// Mixes a string as a length prefix followed by its UTF-8 bytes.
-    pub(crate) fn write_str(&mut self, value: &str) {
+    pub fn write_str(&mut self, value: &str) {
         self.write_len(value.len());
         self.write(value.as_bytes());
     }
 
     /// Returns the 64-bit digest.
-    pub(crate) fn finish(self) -> u64 {
+    #[must_use]
+    pub fn finish(self) -> u64 {
         self.0
     }
 }

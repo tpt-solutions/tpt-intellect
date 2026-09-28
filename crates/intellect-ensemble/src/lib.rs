@@ -5,7 +5,7 @@
 //! question simultaneously, and a combination strategy fuses their answers into one typed
 //! decision.
 //!
-//! The ensemble *is* a backend: [`Ensemble`] implements [`IntelligenceBackend`], so it
+//! The ensemble *is* a backend: [`Ensemble`] implements [`intellect_backend::IntelligenceBackend`], so it
 //! nests — cascades can route to it, caches can memoise it, and an ensemble can itself be a
 //! member of a larger one. Its derived capabilities are the intersection of its members'
 //! (combination needs every voice), its declared costs sum, and its expected latency is the

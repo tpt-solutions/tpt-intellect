@@ -13,6 +13,12 @@ this document).
 | `scaling`        | `intellect-batch`    | Fixed 1024-request batch, worker counts 1 / 2 / 4 / 8 — how dispatch cost moves with threads. |
 | `reduction`      | `intellect-reduce`   | Candidate reduction versus full evaluation at 128 / 1024 candidates, plus the reduction operations in isolation. |
 | `gain_routing`   | `intellect-policy`   | Two-rung cascade over 256 requests with and without the information-gain escalation gate — escalation calls pruned. |
+| `ensemble`       | `intellect-ensemble` | Single-request ensemble decide at 1 / 2 / 4 / 8 members, concurrent versus sequential member dispatch (quality is asserted in tests). |
+| `stream`         | `intellect-stream`   | Per-item streaming round trip (offer → pump → decide → drain) at batch sizes 1 and 100, versus a direct-decide baseline — the cost of bounds. |
+| `calibration`    | `intellect-provenance` | Expected-calibration-error computation over 1 000 and 100 000 observations — the cost acceptance gates pay per deployment check. |
+| `bandwidth`      | `intellect-batch`    | Memory ceiling probes: 64 MiB copy and sequential read, in GiB/s — the reference point every other number is read against. |
+| `simd_probe`     | `intellect-batch`    | Sequential vs multi-lane `f64` summation over 100 000 elements — the measured auto-vectorisation headroom. |
+| *(allocation tests)* | `intellect-stream` | `tests/memory.rs`: deterministic per-reading allocation counts through a counting allocator (not a criterion suite). |
 
 All three run against the deterministic reference backend. Its per-request work is trivial
 (hash-derived arithmetic), so these suites measure **dispatch machinery**: canonicalisation-
@@ -26,6 +32,11 @@ layer, not model performance.
 cargo bench -p intellect-batch                 # batch: latency, throughput, scaling
 cargo bench -p intellect-reduce                # candidate reduction vs full evaluation
 cargo bench -p intellect-policy                # information-gain routing
+cargo bench -p intellect-ensemble              # ensemble latency
+cargo bench -p intellect-stream                # streaming latency vs direct baseline
+cargo bench -p intellect-provenance            # calibration evaluation cost
+cargo bench -p intellect-batch -- bandwidth    # memory ceiling probes
+cargo bench -p intellect-batch -- simd_probe   # vectorisation headroom
 cargo bench -p intellect-batch -- throughput   # one suite
 cargo bench -p intellect-batch -- batch_throughput/parallel/1024
 ```
@@ -60,6 +71,20 @@ Regressions of interest (roughly, on the reference workload):
 * `gain_routing/gated` should beat `gain_routing/ungated` on this workload: the gate skips
   escalations once the current answer's remaining entropy drops below the minimum useful
   gain. The gap widens with confidence targets the cheap rung usually meets.
+* `ensemble_latency/concurrent` loses to `sequential` at these member counts for the same
+  reason `throughput/parallel` does: one thread spawn per member per request, against
+  hash-arithmetic members. Sequential cost scales linearly with members; concurrency
+  pays off once member decide cost makes the spawn cost irrelevant. Ensemble *quality*
+  (voting beats the average member) is asserted deterministically in
+  `crates/intellect-ensemble/tests/ensemble.rs`.
+* `stream_latency/per_item` carries a small premium over `stream_latency/direct_decide`
+  — buffer bookkeeping and per-reading request construction are the price of bounded
+  memory and backpressure; the gap should stay roughly constant as batch size grows.
+
+## Cross-crate view
+
+`[PERFORMANCE.md](PERFORMANCE.md)` consolidates the captured example baselines, the
+zero-copy / SIMD / accelerator investigations, and the full reproducibility methodology.
 
 ## Environment caveats
 

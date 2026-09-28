@@ -117,13 +117,17 @@ fn binary_answer(response: &IntelligenceResponse<Value>) -> bool {
 
 #[test]
 fn ensemble_answers_as_a_backend_with_combined_metadata() {
-    let members = vec![SimMember::new("m1", 1, 90), SimMember::new("m2", 2, 90)];
-    let member_refs: Vec<EnsembleMember<Value>> =
-        members.iter().map(|member| EnsembleMember::new(member)).collect();
+    let members = [SimMember::new("m1", 1, 90), SimMember::new("m2", 2, 90)];
+    let member_refs: Vec<EnsembleMember<Value>> = members
+        .iter()
+        .map(|member| EnsembleMember::new(member))
+        .collect();
     let strategy = WeightedVoting;
     let ensemble = Ensemble::new("panel", member_refs, &strategy);
 
-    let response = ensemble.decide(&request("anything")).expect("ensemble answers");
+    let response = ensemble
+        .decide(&request("anything"))
+        .expect("ensemble answers");
     assert_eq!(response.metadata.backend.0, "panel");
     assert!(
         response
@@ -142,9 +146,11 @@ fn ensemble_answers_as_a_backend_with_combined_metadata() {
 #[test]
 fn capabilities_are_the_intersection_and_costs_sum() {
     // Both members only support Binary, so the ensemble supports only Binary.
-    let members = vec![SimMember::new("m1", 1, 90), SimMember::new("m2", 2, 90)];
-    let member_refs: Vec<EnsembleMember<Value>> =
-        members.iter().map(|member| EnsembleMember::new(member)).collect();
+    let members = [SimMember::new("m1", 1, 90), SimMember::new("m2", 2, 90)];
+    let member_refs: Vec<EnsembleMember<Value>> = members
+        .iter()
+        .map(|member| EnsembleMember::new(member))
+        .collect();
     let strategy = WeightedVoting;
     let ensemble = Ensemble::new("panel", member_refs, &strategy);
 
@@ -188,8 +194,8 @@ fn quorum_gates_unrepresentative_combinations() {
     let failing = AlwaysFails;
     let member = EnsembleMember::new(&failing);
     let strategy = WeightedVoting;
-    let ensemble = Ensemble::new("panel", vec![member], &strategy)
-        .with_quorum(QuorumPolicy::at_least(1));
+    let ensemble =
+        Ensemble::new("panel", vec![member], &strategy).with_quorum(QuorumPolicy::at_least(1));
 
     let error = ensemble
         .decide(&request("anything"))
@@ -205,14 +211,12 @@ fn quorum_gates_unrepresentative_combinations() {
 /// on a deterministic 500-input workload (todo.md Phase 8, ensemble quality).
 #[test]
 fn voting_ensemble_outperforms_its_average_member() {
-    let members = vec![
+    let members = [
         SimMember::new("weak", 11, 75),
         SimMember::new("middle", 22, 80),
         SimMember::new("strong", 33, 85),
     ];
-    let inputs: Vec<String> = (0..500)
-        .map(|index| format!("case-{index:04}"))
-        .collect();
+    let inputs: Vec<String> = (0..500).map(|index| format!("case-{index:04}")).collect();
 
     let accuracy = |answers: &[bool]| -> f64 {
         let correct = answers
@@ -226,23 +230,20 @@ fn voting_ensemble_outperforms_its_average_member() {
     let member_accuracies: Vec<f64> = members
         .iter()
         .map(|member| {
-            let answers: Vec<bool> = inputs
-                .iter()
-                .map(|input| member.answer(input))
-                .collect();
+            let answers: Vec<bool> = inputs.iter().map(|input| member.answer(input)).collect();
             accuracy(&answers)
         })
         .collect();
 
-    let member_refs: Vec<EnsembleMember<Value>> =
-        members.iter().map(|member| EnsembleMember::new(member)).collect();
+    let member_refs: Vec<EnsembleMember<Value>> = members
+        .iter()
+        .map(|member| EnsembleMember::new(member))
+        .collect();
     let strategy = WeightedVoting;
     let ensemble = Ensemble::new("panel", member_refs, &strategy);
     let ensemble_answers: Vec<bool> = inputs
         .iter()
-        .map(|input| {
-            binary_answer(&ensemble.decide(&request(input)).expect("answers"))
-        })
+        .map(|input| binary_answer(&ensemble.decide(&request(input)).expect("answers")))
         .collect();
     let ensemble_accuracy = accuracy(&ensemble_answers);
 
@@ -264,9 +265,11 @@ fn voting_ensemble_outperforms_its_average_member() {
 
 #[test]
 fn averaging_and_confidence_weighting_both_answer() {
-    let members = vec![SimMember::new("m1", 1, 90), SimMember::new("m2", 2, 80)];
-    let member_refs: Vec<EnsembleMember<Value>> =
-        members.iter().map(|member| EnsembleMember::new(member)).collect();
+    let members = [SimMember::new("m1", 1, 90), SimMember::new("m2", 2, 80)];
+    let member_refs: Vec<EnsembleMember<Value>> = members
+        .iter()
+        .map(|member| EnsembleMember::new(member))
+        .collect();
     let averaging = ProbabilityAveraging;
     let averaging_ensemble = Ensemble::new("avg", member_refs.clone(), &averaging);
     let confidence_weighted = ConfidenceWeightedAveraging;
@@ -286,10 +289,12 @@ fn averaging_and_confidence_weighting_both_answer() {
 
 #[test]
 fn nested_ensembles_are_backends_too() {
-    let inner_members = vec![SimMember::new("i1", 5, 85), SimMember::new("i2", 6, 85)];
+    let inner_members = [SimMember::new("i1", 5, 85), SimMember::new("i2", 6, 85)];
     let inner_strategy = WeightedVoting;
-    let inner_refs: Vec<EnsembleMember<Value>> =
-        inner_members.iter().map(|member| EnsembleMember::new(member)).collect();
+    let inner_refs: Vec<EnsembleMember<Value>> = inner_members
+        .iter()
+        .map(|member| EnsembleMember::new(member))
+        .collect();
     let inner = Ensemble::new("inner", inner_refs, &inner_strategy);
 
     let direct = SimMember::new("direct", 7, 90);

@@ -2,7 +2,7 @@
 //!
 //! An [`Ensemble`] is itself an [`IntelligenceBackend`]: it asks every member the same
 //! question — concurrently, under the backend contract's `Send + Sync` guarantee — and
-//! combines the answers with a [`CombinationStrategy`](crate::strategy::CombinationStrategy).
+//! combines the answers with a [`CombinationStrategy`].
 //! Because it implements the backend trait, an ensemble composes with everything upstream:
 //! cascades can route to one, caches can cache its answers, and ensembles can nest.
 //!
@@ -61,7 +61,10 @@ impl core::fmt::Display for EnsembleError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
             Self::QuorumNotMet { required, gathered } => {
-                write!(f, "quorum not met: {gathered} usable responses, {required} required")
+                write!(
+                    f,
+                    "quorum not met: {gathered} usable responses, {required} required"
+                )
             }
             Self::Incombinable { reason } => write!(f, "responses cannot be combined: {reason}"),
         }
@@ -83,7 +86,10 @@ impl QuorumPolicy {
     /// Panics if `minimum_responses` is zero — a quorum of zero is meaningless.
     #[must_use]
     pub fn at_least(minimum_responses: usize) -> Self {
-        assert!(minimum_responses >= 1, "quorum must require at least one response");
+        assert!(
+            minimum_responses >= 1,
+            "quorum must require at least one response"
+        );
         Self { minimum_responses }
     }
 
@@ -210,8 +216,13 @@ where
     }
 
     fn derive_capabilities(&self) -> BackendCapabilities {
-        let mut kinds: Vec<DecisionKind> =
-            all_kinds().filter(|kind| self.members.iter().all(|member| member.backend.capabilities().supports(*kind))).collect();
+        let mut kinds: Vec<DecisionKind> = all_kinds()
+            .filter(|kind| {
+                self.members
+                    .iter()
+                    .all(|member| member.backend.capabilities().supports(*kind))
+            })
+            .collect();
         kinds.sort();
         let capabilities = BackendCapabilities::new(self.id.clone())
             .with_costs(
@@ -259,7 +270,10 @@ where
         })
     }
 
-    fn gather(&self, request: &IntelligenceRequest<T>) -> Result<Vec<MemberResponse<T>>, EnsembleError> {
+    fn gather(
+        &self,
+        request: &IntelligenceRequest<T>,
+    ) -> Result<Vec<MemberResponse<T>>, EnsembleError> {
         let mut usable: Vec<MemberResponse<T>> = Vec::with_capacity(self.members.len());
 
         if self.sequential || self.members.len() == 1 {
@@ -280,13 +294,16 @@ where
                     let slots = &slots;
                     scope.spawn(move || {
                         let response = self.ask(member, request);
-                        let mut guard =
-                            slots.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+                        let mut guard = slots
+                            .lock()
+                            .unwrap_or_else(std::sync::PoisonError::into_inner);
                         guard[position] = response;
                     });
                 }
             });
-            let slots = slots.into_inner().unwrap_or_else(std::sync::PoisonError::into_inner);
+            let slots = slots
+                .into_inner()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
             usable.extend(slots.into_iter().flatten());
         }
 
@@ -359,15 +376,17 @@ impl<T: Clone + Send + Sync> IntelligenceBackend<T> for Ensemble<'_, T> {
                 reason: "ensemble has no members".to_owned(),
             });
         }
-        let usable = self.gather(request).map_err(|error| BackendError::ExecutionFailed {
-            reason: error.to_string(),
-        })?;
-        let combined = self
-            .strategy
-            .combine(&usable)
+        let usable = self
+            .gather(request)
             .map_err(|error| BackendError::ExecutionFailed {
                 reason: error.to_string(),
             })?;
+        let combined =
+            self.strategy
+                .combine(&usable)
+                .map_err(|error| BackendError::ExecutionFailed {
+                    reason: error.to_string(),
+                })?;
         Ok(IntelligenceResponse::new(
             combined,
             self.combined_metadata(&usable),
@@ -416,7 +435,8 @@ mod tests {
             .to_string()
             .contains("kinds differ")
         );
-        let _ = IntelligenceRequest::<()>::new(StructuredInput::new(Value::Null), DecisionKind::Binary);
+        let _ =
+            IntelligenceRequest::<()>::new(StructuredInput::new(Value::Null), DecisionKind::Binary);
     }
 
     #[test]
