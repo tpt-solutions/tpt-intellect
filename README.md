@@ -17,7 +17,7 @@ deterministic application logic
 
 Instead of prompting a generative model and parsing text back out, an application asks a
 typed question — classify, choose, rank, score, estimate, predict, compare — over structured
-input, and gets back a typed [`Decision<T>`](crates/intellect-core/src/decision.rs) it can
+input, and gets back a typed [`Decision<T>`](crates/tpt-intellect-core/src/decision.rs) it can
 match on directly. The full design is in [`spec.txt`](spec.txt); phased implementation
 progress is tracked in [`todo.md`](todo.md).
 
@@ -40,37 +40,41 @@ pipelines). Criterion benchmark suites cover all of it (`docs/BENCHMARKS.md`). S
 
 ## Workspace layout
 
-```
-crates/intellect-core    — IntelligenceRequest / IntelligenceResponse / Decision<T> and friends
-crates/intellect-cache   — canonical request identity + deterministic-key decision cache
-crates/intellect-backend — backend contract, conformance suite, deterministic reference backend
-crates/intellect-batch   — request batches, compatible-request grouping, parallel dispatch
-crates/intellect-reduce  — provenance-tracking candidate sets, filtering, top-K, staged reduction
-crates/intellect-policy  — policies, escalation cascades, information-gain gating, budgets
-crates/intellect-ensemble — ensemble backends + pluggable combination strategies
-crates/intellect-remote  — remote protocol, transports, adapters, Jev reference
-crates/intellect-specialist — specialist metadata, calibration, evaluation gating
-crates/intellect-stream  — bounded streaming intelligence with backpressure
-crates/intellect-provenance — decision provenance, confidence semantics, replay digests
-crates/intellect-ir      — intelligence IR: plan, validate, optimise, execute
-crates/intellect-guards  — request limits, validation, timeouts, fuzz targets
-crates/intellect-verify  — replay verification, proof bundles, attestation
-crates/intellect-test-support — internal allocation-counting test helpers
-crates/tpt-intellect     — umbrella crate re-exporting the public prelude
-```
+Every crate carries the `tpt-intellect-` prefix, has its own README and
+changelog, and is published independently so you can depend on just the slice
+you need.
+
+| Crate | Purpose |
+| --- | --- |
+| [`tpt-intellect`](crates/tpt-intellect) | Umbrella crate re-exporting the public prelude |
+| [`tpt-intellect-core`](crates/tpt-intellect-core) | `IntelligenceRequest` / `IntelligenceResponse` / `Decision<T>` and validated probabilities |
+| [`tpt-intellect-cache`](crates/tpt-intellect-cache) | Canonical request identity and deterministic-key decision cache |
+| [`tpt-intellect-backend`](crates/tpt-intellect-backend) | Backend contract, conformance suite, deterministic reference backend |
+| [`tpt-intellect-batch`](crates/tpt-intellect-batch) | Request batches, compatible-request grouping, parallel dispatch |
+| [`tpt-intellect-reduce`](crates/tpt-intellect-reduce) | Provenance-tracking candidate sets, filtering, top-K, staged reduction |
+| [`tpt-intellect-policy`](crates/tpt-intellect-policy) | Policies, escalation cascades, information-gain gating, budgets |
+| [`tpt-intellect-ensemble`](crates/tpt-intellect-ensemble) | Ensemble backends and pluggable combination strategies |
+| [`tpt-intellect-remote`](crates/tpt-intellect-remote) | Remote protocol, transports, adapters, Jev reference |
+| [`tpt-intellect-specialist`](crates/tpt-intellect-specialist) | Specialist metadata, calibration, evaluation gating |
+| [`tpt-intellect-stream`](crates/tpt-intellect-stream) | Bounded streaming intelligence with backpressure |
+| [`tpt-intellect-provenance`](crates/tpt-intellect-provenance) | Decision provenance, confidence semantics, replay digests |
+| [`tpt-intellect-ir`](crates/tpt-intellect-ir) | Intelligence IR: plan, validate, optimise, execute |
+| [`tpt-intellect-guards`](crates/tpt-intellect-guards) | Request limits, validation, timeouts, fuzz targets |
+| [`tpt-intellect-verify`](crates/tpt-intellect-verify) | Replay verification, proof bundles, attestation |
+| [`tpt-intellect-test-support`](crates/tpt-intellect-test-support) | Internal allocation-counting test helpers (unpublished) |
 
 Try the end-to-end pipeline:
 
 ```sh
-cargo run -p intellect-backend --example reference_pipeline
-cargo run -p intellect-remote --features serde --bin jev_service   # Jev-pattern service
-cargo run -p intellect-stream --example telemetry_monitor          # sensor workload
+cargo run -p tpt-intellect-backend --example reference_pipeline
+cargo run -p tpt-intellect-remote --features serde --bin jev_service   # Jev-pattern service
+cargo run -p tpt-intellect-stream --example telemetry_monitor          # sensor workload
 cargo run -p tpt-intellect --example erp_decision                  # ERP approval demo
-cargo bench -p intellect-batch      # latency / throughput / scaling suites
+cargo bench -p tpt-intellect-batch      # latency / throughput / scaling suites
 ```
 
-Further crates (`intellect-backend`, `intellect-runtime`, `intellect-batch`, ...) are added
-only when an actual architectural boundary justifies them (spec §33).
+Further crates are added only when an actual architectural boundary justifies
+them (spec §33).
 
 ## Building
 
@@ -88,7 +92,7 @@ expectations for the `0.x` series are in [`docs/API_STABILITY.md`](docs/API_STAB
 `tpt-intellect` is designed to consume [`tpt-axiom`](https://github.com/tpt-solutions/tpt-axiom)'s
 uncertainty types and to use [`tpt-augur`](https://github.com/tpt-solutions/tpt-augur) and
 [`tpt-infer`](https://github.com/tpt-solutions/tpt-infer) as intelligence backends, without
-depending on or duplicating their internals (spec §23–§25). See `intellect-core`'s crate docs
+depending on or duplicating their internals (spec §23–§25). See `tpt-intellect-core`'s crate docs
 for the current state of the Axiom integration seam.
 
 ## License

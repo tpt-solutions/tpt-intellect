@@ -9,18 +9,18 @@
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
-use intellect_backend::{
+use tpt_intellect_backend::{
     BackendCapabilities, BackendError, BackendInfo, Health, IntelligenceBackend,
 };
-use intellect_core::{
+use tpt_intellect_core::{
     BackendId, BinaryDecision, BinaryOutcome, Confidence, Decision, DecisionKind, DecisionOutcome,
     IntelligenceRequest, IntelligenceResponse, Probability, ResultMetadata,
 };
-use intellect_guards::{Guarded, Limits};
-use intellect_specialist::{
+use tpt_intellect_guards::{Guarded, Limits};
+use tpt_intellect_specialist::{
     CalibrationInfo, CalibrationMethod, ModelLineage, SpecialistMetadata, SpecialistModel,
 };
-use intellect_stream::{Reading, StreamConfig, StreamProcessor};
+use tpt_intellect_stream::{Reading, StreamConfig, StreamProcessor};
 
 /// A distilled temperature-threshold specialist: deterministic, free, local.
 #[derive(Debug)]
@@ -143,7 +143,7 @@ fn main() {
         for decision in stream.drain() {
             match decision.outcome {
                 Ok(response) => {
-                    if let intellect_core::DecisionOutcome::Binary(binary) =
+                    if let tpt_intellect_core::DecisionOutcome::Binary(binary) =
                         &response.decision.outcome
                     {
                         if binary.outcome == BinaryOutcome::True {

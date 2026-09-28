@@ -1,0 +1,30 @@
+[package]
+name = "tpt-intellect-ir"
+description = "Intelligence IR for tpt-intellect: a serialisable, composable representation of intelligence tasks with validation, a backend-executing compiler, and a peephole optimiser."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/tpt-intellect-ir"
+keywords = ["intelligence", "ir", "compiler", "plan", "rust"]
+categories = ["algorithms", "compilers", "development-tools"]
+
+[lints]
+workspace = true
+
+[dependencies]
+tpt-intellect-core = { workspace = true }
+tpt-intellect-backend = { workspace = true }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+serde_json = { workspace = true }
+
+[features]
+default = []
+serde = ["dep:serde", "tpt-intellect-core/serde", "tpt-intellect-backend/serde"]

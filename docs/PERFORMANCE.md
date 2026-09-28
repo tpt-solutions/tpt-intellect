@@ -40,11 +40,11 @@ arrives when per-candidate decision cost is a real model pass (see `BENCHMARKS.m
 
 ### Zero-copy paths
 
-* **Streaming** (`intellect-stream`) is already borrow-only: requests are never cloned,
+* **Streaming** (`tpt-intellect-stream`) is already borrow-only: requests are never cloned,
   results are preallocated slots, and the measured steady-state allocation count is
   *constant* per reading (74 for a 64-reading window — asserted in
-  `crates/intellect-stream/tests/memory.rs`).
-* **Batch dispatch** (`intellect-batch`) borrows requests across scoped threads; grouped
+  `crates/tpt-intellect-stream/tests/memory.rs`).
+* **Batch dispatch** (`tpt-intellect-batch`) borrows requests across scoped threads; grouped
   dispatch builds one pointer-view per backend group.
 * **Remaining clone points**, measured and deliberate: cache hits clone the stored
   response (`DecisionCache`), and the IR executor clones candidate payloads per decide.
@@ -78,8 +78,8 @@ arrives when per-candidate decision cost is a real model pass (see `BENCHMARKS.m
 
 ### Hot-path allocation discipline
 
-* The counting-allocator tests (`intellect-test-support` +
-  `crates/intellect-stream/tests/memory.rs`) turn "no allocation growth" into a
+* The counting-allocator tests (`tpt-intellect-test-support` +
+  `crates/tpt-intellect-stream/tests/memory.rs`) turn "no allocation growth" into a
   deterministic assertion: steady-state waves allocate *identically* (4736 allocations
   per 64 readings, exactly), and live allocations return to baseline after every wave.
   Any regression that starts retaining memory fails the test instead of shipping.

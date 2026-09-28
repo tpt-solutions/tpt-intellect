@@ -1,0 +1,34 @@
+[package]
+name = "tpt-intellect-core"
+description = "Core request/response/decision types for tpt-intellect: typed structured intelligence primitives."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/tpt-intellect-core"
+keywords = ["intelligence", "decision", "probability", "types", "rust"]
+categories = ["algorithms", "science", "mathematics"]
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true, optional = true }
+tpt-axiom-core = { git = "https://github.com/tpt-solutions/tpt-axiom.git", optional = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+criterion = { workspace = true }
+
+[features]
+default = []
+serde = ["dep:serde"]
+axiom = ["dep:tpt-axiom-core"]
+
+[[bench]]
+name = "decision_bench"
+harness = false

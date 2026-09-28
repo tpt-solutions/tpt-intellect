@@ -6,14 +6,14 @@
 
 #![allow(missing_docs)]
 
-use intellect_backend::IntelligenceBackend;
-use intellect_core::{
+use tpt_intellect_backend::IntelligenceBackend;
+use tpt_intellect_core::{
     Candidate, DecisionKind, DecisionOutcome, IntelligenceRequest, StructuredInput, Value,
 };
-use intellect_remote::jev::JevStyleBackend;
+use tpt_intellect_remote::jev::JevStyleBackend;
 
 fn main() {
-    // The Jev-pattern backend is classification-first (see intellect-remote::jev).
+    // The Jev-pattern backend is classification-first (see tpt-intellect-remote::jev).
     let backend = JevStyleBackend::new();
     let request: IntelligenceRequest<String> = IntelligenceRequest::new(
         StructuredInput::new(Value::Fields(vec![(
@@ -28,7 +28,7 @@ fn main() {
         Candidate::with_id("crate", "crate".to_owned()),
     ]);
 
-    let response: intellect_core::IntelligenceResponse<String> =
+    let response: tpt_intellect_core::IntelligenceResponse<String> =
         backend.decide(&request).expect("answers");
     match &response.decision.outcome {
         DecisionOutcome::Classification(classification) => {
@@ -44,7 +44,7 @@ fn main() {
             // Deterministic application logic consumes the typed result.
             println!("route to: {} lane", best.0);
         }
-        intellect_core::DecisionOutcome::Abstain(abstention) => {
+        tpt_intellect_core::DecisionOutcome::Abstain(abstention) => {
             println!("backend abstained: {:?}", abstention.reason);
         }
         _ => println!("unexpected outcome kind"),

@@ -1,0 +1,30 @@
+[package]
+name = "tpt-intellect-specialist"
+description = "Specialist model support for tpt-intellect: metadata and lineage contracts, calibration requirements, evaluation with acceptance gating, and the specialist backend wrapper."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/tpt-intellect-specialist"
+keywords = ["intelligence", "specialist", "calibration", "evaluation", "rust"]
+categories = ["algorithms", "science", "development-tools"]
+
+[lints]
+workspace = true
+
+[dependencies]
+tpt-intellect-core = { workspace = true }
+tpt-intellect-backend = { workspace = true }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+tpt-intellect-policy = { workspace = true }
+
+[features]
+default = []
+serde = ["dep:serde", "tpt-intellect-core/serde"]

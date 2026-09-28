@@ -10,16 +10,16 @@ dependency second.
 
 | Crate       | Role in `tpt-intellect`                              | Status | Seam |
 |-------------|------------------------------------------------------|--------|------|
-| `tpt-axiom` | Uncertainty types under `Probability`/`Confidence`    | **integrated** | the `axiom` feature on `intellect-core`: git dependency on `tpt-axiom-core`, `TryFrom<Fuzzy<f64>>` conversions into `Confidence`/`Probability` |
-| `tpt-augur` | Probabilistic-programming compiler + MCMC runtime     | investigated | shape mismatch with our entropy functions (Augur compiles `.augur` programs to sampling code); compiled models attach as backends via the standard seams — `intellect-policy::information` stays dependency-free |
-| `tpt-infer` | Edge inference runtime as an intelligence backend     | **integrated** | the `infer` feature on `intellect-remote`: `InferClassificationBackend` wraps a real `ComputationGraph` forward pass (softmax → typed classification); `FnBackend` remains the bridge for ONNX/session-based use |
-| Jev         | External *reference* backend (spec §34)               | expressed & verified | `intellect-remote::jev` (the pattern, executable today) + `FnBackend`/`RemoteBackend` (the real bridge, when Jev publishes) |
+| `tpt-axiom` | Uncertainty types under `Probability`/`Confidence`    | **integrated** | the `axiom` feature on `tpt-intellect-core`: git dependency on `tpt-axiom-core`, `TryFrom<Fuzzy<f64>>` conversions into `Confidence`/`Probability` |
+| `tpt-augur` | Probabilistic-programming compiler + MCMC runtime     | investigated | shape mismatch with our entropy functions (Augur compiles `.augur` programs to sampling code); compiled models attach as backends via the standard seams — `tpt-intellect-policy::information` stays dependency-free |
+| `tpt-infer` | Edge inference runtime as an intelligence backend     | **integrated** | the `infer` feature on `tpt-intellect-remote`: `InferClassificationBackend` wraps a real `ComputationGraph` forward pass (softmax → typed classification); `FnBackend` remains the bridge for ONNX/session-based use |
+| Jev         | External *reference* backend (spec §34)               | expressed & verified | `tpt-intellect-remote::jev` (the pattern, executable today) + `FnBackend`/`RemoteBackend` (the real bridge, when Jev publishes) |
 | `tpt-orchestra` | Application-level orchestration                   | investigated | see below |
 
 ### `tpt-orchestra` — investigated
 
 Orchestra is the application-composition layer of the TPT stack. The finding: the two
-crates are complementary, not overlapping — `intellect-*` is the *decision engine*
+crates are complementary, not overlapping — `tpt-intellect-*` is the *decision engine*
 (represent a question, execute it, verify the answer) while orchestra is the *workflow
 engine* (which decisions to ask, in what business order, acting on the answers). The
 integration contract is therefore one call: orchestra drives `IntelligenceRequest`s
@@ -37,10 +37,10 @@ anything that answers questions
   + BackendInfo::id / capabilities / health       (discovery, routing, provenance)
 ```
 
-Everything downstream — limits and validation (`intellect-guards`), caching
-(`intellect-cache`), routing/cascades/policies (`intellect-policy`), batching and
-parallelism (`intellect-batch`), candidate reduction (`intellect-reduce`), ensembles
-(`intellect-ensemble`), verification (`intellect-verify`) — is backend-agnostic and works
+Everything downstream — limits and validation (`tpt-intellect-guards`), caching
+(`tpt-intellect-cache`), routing/cascades/policies (`tpt-intellect-policy`), batching and
+parallelism (`tpt-intellect-batch`), candidate reduction (`tpt-intellect-reduce`), ensembles
+(`tpt-intellect-ensemble`), verification (`tpt-intellect-verify`) — is backend-agnostic and works
 unchanged for local models, remote services, distilled specialists, and future ecosystem
 run alike. Backends compose: ensembles of cascades behind guards behind caches all
 implement the same trait.
@@ -56,7 +56,7 @@ implement the same trait.
    (`ConfigRecord` entries, `CanonicalValue` fields, `RequestConstraints` capabilities)
    is sorted and deduplicated first, so equal content yields equal digests regardless of
    construction order.
-4. **Stability-contracted digests** — FNV-1a digests (`intellect-cache::digest`) persist
+4. **Stability-contracted digests** — FNV-1a digests (`tpt-intellect-cache::digest`) persist
    across releases under an explicit stability contract; non-cryptographic by design.
 5. **Debug-encoding for payloads in decision digests** — payload types enter
    `digest_decision` via their `Debug` rendering; deterministic for workspace value types.
@@ -116,7 +116,7 @@ Rules of thumb distilled from the phases:
 3. **Guard every boundary you don't own** — `Guarded` in front of any backend fed by
    untrusted input.
 4. **Stream with bounds** — window in, decisions out, backpressure observed, never an
-    unbounded queue (`intellect-stream`).
+    unbounded queue (`tpt-intellect-stream`).
 5. **Record provenance, verify by replay** — `ProvenanceRecorder` + `verify_by_replay`
     turn "trust me" into "check me".
 6. **Abstention is an answer** — policies treat "does not know" as a value; applications

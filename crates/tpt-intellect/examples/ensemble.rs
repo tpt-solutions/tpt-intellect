@@ -5,14 +5,14 @@
 
 use std::sync::OnceLock;
 
-use intellect_backend::{
+use tpt_intellect_backend::{
     BackendCapabilities, BackendError, BackendInfo, Health, IntelligenceBackend,
 };
-use intellect_core::{
+use tpt_intellect_core::{
     BackendId, BinaryDecision, BinaryOutcome, Confidence, Decision, DecisionKind, DecisionOutcome,
     IntelligenceRequest, IntelligenceResponse, Probability, ResultMetadata, StructuredInput, Value,
 };
-use intellect_ensemble::{Ensemble, EnsembleMember, WeightedVoting};
+use tpt_intellect_ensemble::{Ensemble, EnsembleMember, WeightedVoting};
 
 #[derive(Debug)]
 struct Voter {

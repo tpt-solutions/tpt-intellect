@@ -1,0 +1,30 @@
+[package]
+name = "tpt-intellect-verify"
+description = "Verification for tpt-intellect decisions: verification boundaries, replay verification, reproducible execution, and proof generation/verification interfaces."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/tpt-intellect-verify"
+keywords = ["intelligence", "verification", "replay", "proof", "rust"]
+categories = ["algorithms", "development-tools", "science"]
+
+[lints]
+workspace = true
+
+[dependencies]
+tpt-intellect-core = { workspace = true }
+tpt-intellect-backend = { workspace = true }
+tpt-intellect-cache = { workspace = true }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+
+[features]
+default = []
+serde = ["dep:serde", "tpt-intellect-core/serde", "tpt-intellect-backend/serde", "tpt-intellect-cache/serde"]

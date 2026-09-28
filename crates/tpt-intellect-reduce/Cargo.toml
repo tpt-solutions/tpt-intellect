@@ -1,0 +1,30 @@
+[package]
+name = "tpt-intellect-reduce"
+description = "Candidate reduction for tpt-intellect: provenance-tracking candidate sets, deterministic filters, ranking, top-K and constraint-based reduction, and backend-driven scoring."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/tpt-intellect-reduce"
+keywords = ["intelligence", "reduction", "ranking", "filtering", "rust"]
+categories = ["algorithms", "data-structures", "science"]
+
+[lints]
+workspace = true
+
+[dependencies]
+tpt-intellect-core = { workspace = true }
+tpt-intellect-backend = { workspace = true }
+tpt-intellect-cache = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+criterion = { workspace = true }
+
+[[bench]]
+name = "reduction"
+harness = false

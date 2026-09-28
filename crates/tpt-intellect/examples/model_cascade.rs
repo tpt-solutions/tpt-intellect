@@ -8,15 +8,15 @@
 
 use std::sync::OnceLock;
 
-use intellect_backend::{
+use tpt_intellect_backend::{
     BackendCapabilities, BackendError, BackendInfo, Health, IntelligenceBackend,
 };
-use intellect_cache::{BackendIdentity, CachePolicy, DecisionCache};
-use intellect_core::{
+use tpt_intellect_cache::{BackendIdentity, CachePolicy, DecisionCache};
+use tpt_intellect_core::{
     BackendId, BinaryDecision, BinaryOutcome, Confidence, Decision, DecisionKind, DecisionOutcome,
     IntelligenceRequest, IntelligenceResponse, Probability, ResultMetadata, StructuredInput, Value,
 };
-use intellect_policy::{CachedCascade, Cascade, ConfidencePolicy};
+use tpt_intellect_policy::{CachedCascade, Cascade, ConfidencePolicy};
 
 #[derive(Debug)]
 struct Tier {

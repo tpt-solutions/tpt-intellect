@@ -1,0 +1,30 @@
+[package]
+name = "tpt-intellect-stream"
+description = "Streaming intelligence for tpt-intellect: bounded-memory stream processing with incremental requests, incremental results, backpressure and cancellation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/tpt-intellect-stream"
+keywords = ["intelligence", "streaming", "backpressure", "pipeline", "rust"]
+categories = ["asynchronous", "concurrency", "algorithms"]
+
+[lints]
+workspace = true
+
+[dependencies]
+tpt-intellect-core = { workspace = true }
+tpt-intellect-backend = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+criterion = { workspace = true }
+tpt-intellect-test-support = { path = "../tpt-intellect-test-support" }
+
+[[bench]]
+name = "stream"
+harness = false

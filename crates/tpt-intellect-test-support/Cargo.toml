@@ -1,0 +1,28 @@
+[package]
+name = "tpt-intellect-test-support"
+description = "Internal test support for the tpt-intellect workspace: an allocation-counting global allocator and deterministic measurement helpers. Not for external use."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/tpt-intellect-test-support"
+keywords = ["intelligence", "testing", "allocation", "harness", "rust"]
+categories = ["development-tools::testing"]
+
+# This crate deliberately leaves the workspace lint policy: wrapping `System` as a
+# `GlobalAlloc` requires `unsafe`, which every other crate in the workspace forbids.
+# The unsafe surface is exactly two small `unsafe impl`/call blocks, reviewed below.
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "allow"
+missing_docs = "warn"
+
+[lints.clippy]
+all = "warn"
+undocumented_unsafe_blocks = "warn"

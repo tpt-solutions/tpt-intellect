@@ -8,31 +8,32 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 homepage.workspace = true
-documentation.workspace = true
-keywords.workspace = true
-categories.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/tpt-intellect"
+keywords = ["intelligence", "decision", "probability", "inference", "rust"]
+categories = ["algorithms", "science", "mathematics"]
 
 [lints]
 workspace = true
 
 [dependencies]
-intellect-core = { workspace = true }
-intellect-cache = { workspace = true }
-intellect-backend = { workspace = true }
-intellect-batch = { workspace = true }
-intellect-reduce = { workspace = true }
-intellect-policy = { workspace = true }
-intellect-ensemble = { workspace = true }
-intellect-remote = { workspace = true }
-intellect-specialist = { workspace = true }
-intellect-stream = { workspace = true }
-intellect-provenance = { workspace = true }
-intellect-ir = { workspace = true }
-intellect-guards = { workspace = true }
-intellect-verify = { workspace = true }
+tpt-intellect-core = { workspace = true }
+tpt-intellect-cache = { workspace = true }
+tpt-intellect-backend = { workspace = true }
+tpt-intellect-batch = { workspace = true }
+tpt-intellect-reduce = { workspace = true }
+tpt-intellect-policy = { workspace = true }
+tpt-intellect-ensemble = { workspace = true }
+tpt-intellect-remote = { workspace = true }
+tpt-intellect-specialist = { workspace = true }
+tpt-intellect-stream = { workspace = true }
+tpt-intellect-provenance = { workspace = true }
+tpt-intellect-ir = { workspace = true }
+tpt-intellect-guards = { workspace = true }
+tpt-intellect-verify = { workspace = true }
 
 [features]
 default = []
-serde = ["intellect-core/serde", "intellect-cache/serde", "intellect-backend/serde", "intellect-remote/serde", "intellect-provenance/serde", "intellect-ir/serde", "intellect-verify/serde"]
-axiom = ["intellect-core/axiom"]
-infer = ["intellect-remote/infer"]
+serde = ["tpt-intellect-core/serde", "tpt-intellect-cache/serde", "tpt-intellect-backend/serde", "tpt-intellect-remote/serde", "tpt-intellect-provenance/serde", "tpt-intellect-ir/serde", "tpt-intellect-verify/serde"]
+axiom = ["tpt-intellect-core/axiom"]
+infer = ["tpt-intellect-remote/infer"]

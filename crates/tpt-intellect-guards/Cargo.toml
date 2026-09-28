@@ -1,0 +1,26 @@
+[package]
+name = "tpt-intellect-guards"
+description = "Security and reliability guardrails for tpt-intellect: request limits, input/output validation, execution timeouts, and adversarial fuzz targets."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/tpt-intellect-guards"
+keywords = ["intelligence", "security", "validation", "timeouts", "rust"]
+categories = ["algorithms", "web-programming", "development-tools"]
+
+[lints]
+workspace = true
+
+[dependencies]
+tpt-intellect-core = { workspace = true }
+tpt-intellect-backend = { workspace = true }
+tpt-intellect-ir = { workspace = true }
+tpt-intellect-provenance = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }

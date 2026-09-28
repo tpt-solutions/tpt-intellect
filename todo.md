@@ -36,7 +36,7 @@
 * [x] Define candidate representation.
 * [x] Define result metadata.
 * [x] Integrate core result types with `tpt-axiom`. (feature `axiom` on
-      `intellect-core`: git dependency on the now-real `tpt-axiom-core`; `TryFrom<
+      `tpt-intellect-core`: git dependency on the now-real `tpt-axiom-core`; `TryFrom<
       Fuzzy<f64>>` conversions into `Confidence`/`Probability` with range validation,
       tested)
 
@@ -98,7 +98,7 @@
 * [x] Support confidence. (derived from the chosen outcome's probability)
 * [x] Support abstention. (unmet `ConfidenceRequirement` → `InsufficientConfidence` abstention)
 * [x] Validate all outputs through Axiom. (every probability/confidence passes through
-      `intellect-core`'s validated constructors — the documented seam where Axiom validation
+      `tpt-intellect-core`'s validated constructors — the documented seam where Axiom validation
       lands once `axiom-core` stabilises)
 * [x] Demonstrate complete request → inference → typed result pipeline. (`tests/pipeline.rs`
       and the `reference_pipeline` example: selection → cache-aside dispatch → typed
@@ -191,7 +191,7 @@ Information-aware escalation:
       where `tpt-augur`'s primitives land once it publishes)
 * [x] Estimate expected information gain before escalation.
 * [x] Support information-gain-based candidate selection.
-      (`PriorDistributionScorer` + `intellect-reduce` top-K: negligible-probability
+      (`PriorDistributionScorer` + `tpt-intellect-reduce` top-K: negligible-probability
       candidates carry no information)
 * [x] Support information-gain-based backend escalation. (`InformationGainGate` as the
       cascade's `EscalationGate`)
@@ -245,9 +245,9 @@ Budgeting:
 
 ## Phase 9 — External Intelligence Backends
 
-* [x] Define generic remote backend protocol. (`intellect-remote::protocol`: versioned
+* [x] Define generic remote backend protocol. (`tpt-intellect-remote::protocol`: versioned
       `tpt-intellect/1` JSON envelope; `capabilities`/`health`/`decide` ops; the decide
-      payload is `intellect-backend`'s JSON codec envelope)
+      payload is `tpt-intellect-backend`'s JSON codec envelope)
 * [x] Define model metadata interface. (`ModelInfo`: name, version, architecture;
       reported at discovery and surfaced in provenance)
 * [x] Define remote capability discovery. (`RemoteBackend::connect` fetches and caches
@@ -261,7 +261,7 @@ Budgeting:
 * [~] Implement `tpt-infer` adapter. (blocked: `tpt-infer` is an unpublished skeleton;
       `FnBackend` is the documented bridge, per `docs/ECOSYSTEM.md`)
 * [~] Implement `tpt-augur` adapter. (blocked: `tpt-augur` is an unpublished skeleton;
-      `FnBackend` and the `intellect-policy` entropy seam are the documented bridges)
+      `FnBackend` and the `tpt-intellect-policy` entropy seam are the documented bridges)
 * [x] Implement experimental Jev adapter. (`jev::JevStyleBackend` — the in-repo,
       executable expression of the Jev pattern — plus the `jev_service` protocol
       binary; the real bridge attaches to a published Jev via `FnBackend` or
@@ -336,7 +336,7 @@ Budgeting:
 * [x] Record execution metadata. (`ExecutionMetadata`: observed latency, attempt
       count, cache origin)
 * [x] Support reproducibility metadata. (`ReplayMetadata` + a replay digest over every
-      deterministic field via `intellect-cache::digest`'s stability-contracted FNV-1a;
+      deterministic field via `tpt-intellect-cache::digest`'s stability-contracted FNV-1a;
       observational facts — latency, attempts, cache origin — deliberately excluded,
       tested both ways)
 * [x] Define calibration metadata. (`ConfidenceSemantics::Calibrated`: method, expected
@@ -392,13 +392,13 @@ Budgeting:
 
 * [x] Establish baseline benchmarks. (six criterion suites across five crates + the
       example baseline table in `docs/PERFORMANCE.md`)
-* [x] Benchmark latency. (`intellect-batch` `latency` suite: sub-microsecond per kind)
-* [x] Benchmark throughput. (`intellect-batch` `throughput` suite at 16/128/1024)
+* [x] Benchmark latency. (`tpt-intellect-batch` `latency` suite: sub-microsecond per kind)
+* [x] Benchmark throughput. (`tpt-intellect-batch` `throughput` suite at 16/128/1024)
 * [x] Benchmark batch efficiency. (sequential-vs-parallel crossover quantified;
       `sequential_threshold` encodes it)
 * [x] Benchmark parallel scaling. (`scaling` suite: 1/2/4/8 workers on a fixed batch)
 * [x] Benchmark memory allocation. (counting-allocator tests:
-      `intellect-stream/tests/memory.rs` proves steady-state allocations are exactly
+      `tpt-intellect-stream/tests/memory.rs` proves steady-state allocations are exactly
       constant per wave — 4736 per 64 readings, 74/reading, O(window) — and live
       memory returns to baseline)
 * [x] Benchmark memory bandwidth. (`bandwidth` probes: 64 MiB copy ~4.2 GiB/s,
@@ -492,14 +492,14 @@ Budgeting:
 ## Phase 17 — TPT Ecosystem Integration
 
 * [x] Integrate `tpt-axiom`. (live git dependency: the `axiom` feature on
-      `intellect-core` realises the documented seam against the real `tpt-axiom-core`
+      `tpt-intellect-core` realises the documented seam against the real `tpt-axiom-core`
       `Fuzzy<f64>` type)
 * [~] Integrate `tpt-augur`. (investigated against the now-real crate: Augur is a
       probabilistic-programming *compiler* + MCMC sampling runtime, a different shape
       from our entropy functions — those stay; compiled Augur models attach as backends
       through the standard `FnBackend`/`RemoteBackend` seams when a workload exists)
 * [x] Integrate `tpt-infer`. (live git dependency: the `infer` feature on
-      `intellect-remote` provides `InferClassificationBackend` — a real `ComputationGraph`
+      `tpt-intellect-remote` provides `InferClassificationBackend` — a real `ComputationGraph`
       forward pass through the interpreted runtime, softmax-normalised into a typed
       classification, thread-safe and guarded-ready; tested end to end)
 * [x] Investigate integration with `tpt-orchestra`. (complementary, not overlapping:
@@ -535,7 +535,7 @@ Budgeting:
       escalation, cache-aside)
 * [x] Build ensemble example. (`examples/ensemble.rs`: weighted voting with a member
       roster in provenance)
-* [x] Build streaming example. (`intellect-stream` `telemetry_monitor` example + the
+* [x] Build streaming example. (`tpt-intellect-stream` `telemetry_monitor` example + the
       telemetry test suite)
 * [x] Build ERP decision example. (`examples/erp_decision.rs`: risk estimate + amount
       thresholds + abstention → human; the deterministic application policy owns the

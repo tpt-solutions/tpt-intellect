@@ -1,0 +1,29 @@
+[package]
+name = "tpt-intellect-cache"
+description = "Intelligence cache for tpt-intellect: canonical request identity, deterministic cache keys, and bounded in-memory memoisation of typed decisions."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/tpt-intellect-cache"
+keywords = ["intelligence", "cache", "memoization", "decision", "rust"]
+categories = ["caching", "data-structures", "algorithms"]
+
+[lints]
+workspace = true
+
+[dependencies]
+tpt-intellect-core = { workspace = true }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+serde_json = "1"
+
+[features]
+default = []
+serde = ["dep:serde", "tpt-intellect-core/serde"]

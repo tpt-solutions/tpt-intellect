@@ -1,0 +1,37 @@
+[package]
+name = "tpt-intellect-provenance"
+description = "Result-level provenance and calibration for tpt-intellect: decision provenance records with replay digests, confidence semantics, and provenance-collecting frontends."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/tpt-intellect-provenance"
+keywords = ["intelligence", "provenance", "calibration", "audit", "rust"]
+categories = ["algorithms", "science", "development-tools"]
+
+[lints]
+workspace = true
+
+[dependencies]
+tpt-intellect-core = { workspace = true }
+tpt-intellect-backend = { workspace = true }
+tpt-intellect-cache = { workspace = true }
+tpt-intellect-specialist = { workspace = true }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+serde_json = { workspace = true }
+criterion = { workspace = true }
+
+[features]
+default = []
+serde = ["dep:serde", "tpt-intellect-core/serde", "tpt-intellect-backend/serde", "tpt-intellect-specialist/serde"]
+
+[[bench]]
+name = "calibration"
+harness = false

@@ -2,13 +2,13 @@
 
 *Phase 2 investigation item from `todo.md` ("Investigate semantic decision caching").
 This document records the findings; the conclusion is deliberately **not implemented** in
-`intellect-cache`, for the reasons below.*
+`tpt-intellect-cache`, for the reasons below.*
 
 ## What semantic caching is
 
 Exact (this crate) and semantic caching compared:
 
-|                | Exact cache (`intellect-cache`)            | Semantic cache                              |
+|                | Exact cache (`tpt-intellect-cache`)            | Semantic cache                              |
 |----------------|--------------------------------------------|---------------------------------------------|
 | Key            | canonical request, bit-exact digest        | embedding / feature vector of the request   |
 | Hit condition  | byte equality (verified)                   | similarity above a threshold                |

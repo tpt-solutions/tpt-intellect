@@ -1,0 +1,30 @@
+[package]
+name = "tpt-intellect-backend"
+description = "Backend architecture for tpt-intellect: the IntelligenceBackend contract, capability vocabulary, selection, conformance suite, and the deterministic reference backend."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/tpt-intellect-backend"
+keywords = ["intelligence", "backend", "trait", "contract", "rust"]
+categories = ["algorithms", "api-bindings", "asynchronous"]
+
+[lints]
+workspace = true
+
+[dependencies]
+tpt-intellect-core = { workspace = true }
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+tpt-intellect-cache = { workspace = true }
+
+[features]
+default = []
+serde = ["dep:serde", "dep:serde_json", "tpt-intellect-core/serde"]

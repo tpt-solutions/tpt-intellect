@@ -3,40 +3,40 @@
 # Dual-licensed MIT OR Apache-2.0.  Copyright TPT Solutions.
 #
 # Workspace layout:
-#   crates/intellect-core    — request/response/decision types (Phase 1 deliverable)
-#   crates/intellect-cache   — canonical request identity + decision memoisation (Phase 2)
-#   crates/intellect-backend — backend contract + reference backend (Phases 3–4)
-#   crates/intellect-batch   — batch + parallel dispatch (Phase 5)
-#   crates/intellect-reduce  — candidate reduction (Phase 6)
-#   crates/intellect-policy  — policies, cascades, information-aware budgeting (Phase 7)
-#   crates/intellect-ensemble — ensemble backends + combination strategies (Phase 8)
-#   crates/intellect-remote  — external backends: protocol, transports, adapters (Phase 9)
-#   crates/intellect-specialist — specialist metadata, calibration, evaluation (Phase 10)
-#   crates/intellect-stream  — bounded streaming intelligence (Phase 11)
-#   crates/intellect-provenance — decision provenance, confidence semantics (Phase 12)
-#   crates/intellect-ir      — intelligence IR: plan, validate, optimise, execute (Phase 13)
-#   crates/intellect-guards  — security & reliability guardrails (Phase 15)
-#   crates/intellect-verify  — decision verification & proofs (Phase 16)
+#   crates/tpt-intellect-core    — request/response/decision types (Phase 1 deliverable)
+#   crates/tpt-intellect-cache   — canonical request identity + decision memoisation (Phase 2)
+#   crates/tpt-intellect-backend — backend contract + reference backend (Phases 3–4)
+#   crates/tpt-intellect-batch   — batch + parallel dispatch (Phase 5)
+#   crates/tpt-intellect-reduce  — candidate reduction (Phase 6)
+#   crates/tpt-intellect-policy  — policies, cascades, information-aware budgeting (Phase 7)
+#   crates/tpt-intellect-ensemble — ensemble backends + combination strategies (Phase 8)
+#   crates/tpt-intellect-remote  — external backends: protocol, transports, adapters (Phase 9)
+#   crates/tpt-intellect-specialist — specialist metadata, calibration, evaluation (Phase 10)
+#   crates/tpt-intellect-stream  — bounded streaming intelligence (Phase 11)
+#   crates/tpt-intellect-provenance — decision provenance, confidence semantics (Phase 12)
+#   crates/tpt-intellect-ir      — intelligence IR: plan, validate, optimise, execute (Phase 13)
+#   crates/tpt-intellect-guards  — security & reliability guardrails (Phase 15)
+#   crates/tpt-intellect-verify  — decision verification & proofs (Phase 16)
 #   crates/tpt-intellect     — umbrella crate re-exporting the public prelude
 
 [workspace]
 resolver = "2"
 members = [
-    "crates/intellect-core",
-    "crates/intellect-cache",
-    "crates/intellect-backend",
-    "crates/intellect-batch",
-    "crates/intellect-reduce",
-    "crates/intellect-policy",
-    "crates/intellect-ensemble",
-    "crates/intellect-remote",
-    "crates/intellect-specialist",
-    "crates/intellect-stream",
-    "crates/intellect-provenance",
-    "crates/intellect-ir",
-    "crates/intellect-guards",
-    "crates/intellect-verify",
-    "crates/intellect-test-support",
+    "crates/tpt-intellect-core",
+    "crates/tpt-intellect-cache",
+    "crates/tpt-intellect-backend",
+    "crates/tpt-intellect-batch",
+    "crates/tpt-intellect-reduce",
+    "crates/tpt-intellect-policy",
+    "crates/tpt-intellect-ensemble",
+    "crates/tpt-intellect-remote",
+    "crates/tpt-intellect-specialist",
+    "crates/tpt-intellect-stream",
+    "crates/tpt-intellect-provenance",
+    "crates/tpt-intellect-ir",
+    "crates/tpt-intellect-guards",
+    "crates/tpt-intellect-verify",
+    "crates/tpt-intellect-test-support",
     "crates/tpt-intellect",
 ]
 
@@ -60,20 +60,20 @@ missing_docs = "warn"
 all = "warn"
 
 [workspace.dependencies]
-intellect-core = { version = "0.1.0", path = "crates/intellect-core" }
-intellect-cache = { version = "0.1.0", path = "crates/intellect-cache" }
-intellect-backend = { version = "0.1.0", path = "crates/intellect-backend" }
-intellect-batch = { version = "0.1.0", path = "crates/intellect-batch" }
-intellect-reduce = { version = "0.1.0", path = "crates/intellect-reduce" }
-intellect-policy = { version = "0.1.0", path = "crates/intellect-policy" }
-intellect-ensemble = { version = "0.1.0", path = "crates/intellect-ensemble" }
-intellect-remote = { version = "0.1.0", path = "crates/intellect-remote" }
-intellect-specialist = { version = "0.1.0", path = "crates/intellect-specialist" }
-intellect-stream = { version = "0.1.0", path = "crates/intellect-stream" }
-intellect-provenance = { version = "0.1.0", path = "crates/intellect-provenance" }
-intellect-ir = { version = "0.1.0", path = "crates/intellect-ir" }
-intellect-guards = { version = "0.1.0", path = "crates/intellect-guards" }
-intellect-verify = { version = "0.1.0", path = "crates/intellect-verify" }
+tpt-intellect-core = { version = "0.1.0", path = "crates/tpt-intellect-core" }
+tpt-intellect-cache = { version = "0.1.0", path = "crates/tpt-intellect-cache" }
+tpt-intellect-backend = { version = "0.1.0", path = "crates/tpt-intellect-backend" }
+tpt-intellect-batch = { version = "0.1.0", path = "crates/tpt-intellect-batch" }
+tpt-intellect-reduce = { version = "0.1.0", path = "crates/tpt-intellect-reduce" }
+tpt-intellect-policy = { version = "0.1.0", path = "crates/tpt-intellect-policy" }
+tpt-intellect-ensemble = { version = "0.1.0", path = "crates/tpt-intellect-ensemble" }
+tpt-intellect-remote = { version = "0.1.0", path = "crates/tpt-intellect-remote" }
+tpt-intellect-specialist = { version = "0.1.0", path = "crates/tpt-intellect-specialist" }
+tpt-intellect-stream = { version = "0.1.0", path = "crates/tpt-intellect-stream" }
+tpt-intellect-provenance = { version = "0.1.0", path = "crates/tpt-intellect-provenance" }
+tpt-intellect-ir = { version = "0.1.0", path = "crates/tpt-intellect-ir" }
+tpt-intellect-guards = { version = "0.1.0", path = "crates/tpt-intellect-guards" }
+tpt-intellect-verify = { version = "0.1.0", path = "crates/tpt-intellect-verify" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 proptest = "1"

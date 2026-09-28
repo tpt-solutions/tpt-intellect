@@ -4,21 +4,21 @@ How `tpt-intellect`'s performance suites are run and compared (todo.md Phase 5 "
 benchmarks"; the full performance methodology is a Phase 14 deliverable and will extend
 this document).
 
-## Suites (`crates/intellect-batch/benches`)
+## Suites (`crates/tpt-intellect-batch/benches`)
 
 | Suite            | Crate                | What it measures                                                        |
 |------------------|----------------------|-------------------------------------------------------------------------|
-| `latency`        | `intellect-batch`    | Single-request latency per decision kind (binary, score, choice at 4 and 64 candidates, ranking at 16) — the floor every pipeline builds on. |
-| `throughput`     | `intellect-batch`    | Batch dispatch at 16 / 128 / 1024 requests, sequential versus parallel — elements per second, and the sequential/parallel crossover. |
-| `scaling`        | `intellect-batch`    | Fixed 1024-request batch, worker counts 1 / 2 / 4 / 8 — how dispatch cost moves with threads. |
-| `reduction`      | `intellect-reduce`   | Candidate reduction versus full evaluation at 128 / 1024 candidates, plus the reduction operations in isolation. |
-| `gain_routing`   | `intellect-policy`   | Two-rung cascade over 256 requests with and without the information-gain escalation gate — escalation calls pruned. |
-| `ensemble`       | `intellect-ensemble` | Single-request ensemble decide at 1 / 2 / 4 / 8 members, concurrent versus sequential member dispatch (quality is asserted in tests). |
-| `stream`         | `intellect-stream`   | Per-item streaming round trip (offer → pump → decide → drain) at batch sizes 1 and 100, versus a direct-decide baseline — the cost of bounds. |
-| `calibration`    | `intellect-provenance` | Expected-calibration-error computation over 1 000 and 100 000 observations — the cost acceptance gates pay per deployment check. |
-| `bandwidth`      | `intellect-batch`    | Memory ceiling probes: 64 MiB copy and sequential read, in GiB/s — the reference point every other number is read against. |
-| `simd_probe`     | `intellect-batch`    | Sequential vs multi-lane `f64` summation over 100 000 elements — the measured auto-vectorisation headroom. |
-| *(allocation tests)* | `intellect-stream` | `tests/memory.rs`: deterministic per-reading allocation counts through a counting allocator (not a criterion suite). |
+| `latency`        | `tpt-intellect-batch`    | Single-request latency per decision kind (binary, score, choice at 4 and 64 candidates, ranking at 16) — the floor every pipeline builds on. |
+| `throughput`     | `tpt-intellect-batch`    | Batch dispatch at 16 / 128 / 1024 requests, sequential versus parallel — elements per second, and the sequential/parallel crossover. |
+| `scaling`        | `tpt-intellect-batch`    | Fixed 1024-request batch, worker counts 1 / 2 / 4 / 8 — how dispatch cost moves with threads. |
+| `reduction`      | `tpt-intellect-reduce`   | Candidate reduction versus full evaluation at 128 / 1024 candidates, plus the reduction operations in isolation. |
+| `gain_routing`   | `tpt-intellect-policy`   | Two-rung cascade over 256 requests with and without the information-gain escalation gate — escalation calls pruned. |
+| `ensemble`       | `tpt-intellect-ensemble` | Single-request ensemble decide at 1 / 2 / 4 / 8 members, concurrent versus sequential member dispatch (quality is asserted in tests). |
+| `stream`         | `tpt-intellect-stream`   | Per-item streaming round trip (offer → pump → decide → drain) at batch sizes 1 and 100, versus a direct-decide baseline — the cost of bounds. |
+| `calibration`    | `tpt-intellect-provenance` | Expected-calibration-error computation over 1 000 and 100 000 observations — the cost acceptance gates pay per deployment check. |
+| `bandwidth`      | `tpt-intellect-batch`    | Memory ceiling probes: 64 MiB copy and sequential read, in GiB/s — the reference point every other number is read against. |
+| `simd_probe`     | `tpt-intellect-batch`    | Sequential vs multi-lane `f64` summation over 100 000 elements — the measured auto-vectorisation headroom. |
+| *(allocation tests)* | `tpt-intellect-stream` | `tests/memory.rs`: deterministic per-reading allocation counts through a counting allocator (not a criterion suite). |
 
 All three run against the deterministic reference backend. Its per-request work is trivial
 (hash-derived arithmetic), so these suites measure **dispatch machinery**: canonicalisation-
@@ -29,16 +29,16 @@ layer, not model performance.
 ## Running
 
 ```sh
-cargo bench -p intellect-batch                 # batch: latency, throughput, scaling
-cargo bench -p intellect-reduce                # candidate reduction vs full evaluation
-cargo bench -p intellect-policy                # information-gain routing
-cargo bench -p intellect-ensemble              # ensemble latency
-cargo bench -p intellect-stream                # streaming latency vs direct baseline
-cargo bench -p intellect-provenance            # calibration evaluation cost
-cargo bench -p intellect-batch -- bandwidth    # memory ceiling probes
-cargo bench -p intellect-batch -- simd_probe   # vectorisation headroom
-cargo bench -p intellect-batch -- throughput   # one suite
-cargo bench -p intellect-batch -- batch_throughput/parallel/1024
+cargo bench -p tpt-intellect-batch                 # batch: latency, throughput, scaling
+cargo bench -p tpt-intellect-reduce                # candidate reduction vs full evaluation
+cargo bench -p tpt-intellect-policy                # information-gain routing
+cargo bench -p tpt-intellect-ensemble              # ensemble latency
+cargo bench -p tpt-intellect-stream                # streaming latency vs direct baseline
+cargo bench -p tpt-intellect-provenance            # calibration evaluation cost
+cargo bench -p tpt-intellect-batch -- bandwidth    # memory ceiling probes
+cargo bench -p tpt-intellect-batch -- simd_probe   # vectorisation headroom
+cargo bench -p tpt-intellect-batch -- throughput   # one suite
+cargo bench -p tpt-intellect-batch -- batch_throughput/parallel/1024
 ```
 
 Criterion prints per-benchmark statistics and stores baselines under `target/criterion`.
@@ -46,9 +46,9 @@ To compare a change against the previous state:
 
 ```sh
 git stash            # or check out the baseline commit
-cargo bench -p intellect-batch -- --save-baseline before
+cargo bench -p tpt-intellect-batch -- --save-baseline before
 git stash pop
-cargo bench -p intellect-batch -- --baseline before
+cargo bench -p tpt-intellect-batch -- --baseline before
 ```
 
 Regressions of interest (roughly, on the reference workload):
@@ -76,7 +76,7 @@ Regressions of interest (roughly, on the reference workload):
   hash-arithmetic members. Sequential cost scales linearly with members; concurrency
   pays off once member decide cost makes the spawn cost irrelevant. Ensemble *quality*
   (voting beats the average member) is asserted deterministically in
-  `crates/intellect-ensemble/tests/ensemble.rs`.
+  `crates/tpt-intellect-ensemble/tests/ensemble.rs`.
 * `stream_latency/per_item` carries a small premium over `stream_latency/direct_decide`
   — buffer bookkeeping and per-reading request construction are the price of bounded
   memory and backpressure; the gap should stay roughly constant as batch size grows.

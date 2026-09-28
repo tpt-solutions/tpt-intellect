@@ -1,0 +1,31 @@
+[package]
+name = "tpt-intellect-policy"
+description = "Policies, cascades and information-aware budgeting for tpt-intellect: decision policies, escalation cascades, information-gain gating, routing selectors, and budgets."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/tpt-intellect-policy"
+keywords = ["intelligence", "policy", "cascade", "routing", "rust"]
+categories = ["algorithms", "science", "config"]
+
+[lints]
+workspace = true
+
+[dependencies]
+tpt-intellect-core = { workspace = true }
+tpt-intellect-backend = { workspace = true }
+tpt-intellect-cache = { workspace = true }
+tpt-intellect-reduce = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+criterion = { workspace = true }
+
+[[bench]]
+name = "gain_routing"
+harness = false

@@ -3,13 +3,13 @@
 
 #![allow(missing_docs)]
 
-use intellect_backend::{IntelligenceBackend, ReferenceBackend};
-use intellect_core::{
+use tpt_intellect_backend::{IntelligenceBackend, ReferenceBackend};
+use tpt_intellect_core::{
     Candidate, DecisionKind, DecisionOutcome, IntelligenceRequest, StructuredInput, Value,
 };
 
 fn main() {
-    let backend = ReferenceBackend::new(intellect_backend::ReferenceConfig::default());
+    let backend = ReferenceBackend::new(tpt_intellect_backend::ReferenceConfig::default());
     let request: IntelligenceRequest<String> = IntelligenceRequest::new(
         StructuredInput::new(Value::Fields(vec![(
             "queue".into(),
@@ -23,7 +23,7 @@ fn main() {
         Candidate::with_id("job-3", "inspect-belt".to_owned()),
     ]);
 
-    let response: intellect_core::IntelligenceResponse<String> =
+    let response: tpt_intellect_core::IntelligenceResponse<String> =
         backend.decide(&request).expect("answers");
     match &response.decision.outcome {
         DecisionOutcome::Ranking(ranking) => {
@@ -35,7 +35,7 @@ fn main() {
                 println!("  {}. {job}", position + 1);
             }
         }
-        intellect_core::DecisionOutcome::Abstain(abstention) => {
+        tpt_intellect_core::DecisionOutcome::Abstain(abstention) => {
             println!("abstained: {:?}", abstention.reason);
         }
         _ => println!("unexpected outcome kind"),

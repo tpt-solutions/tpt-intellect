@@ -7,16 +7,16 @@ approach would require, and what is deliberately deferred.
 
 ## What the workspace verifies today
 
-**Replay verification** (`intellect-verify`): for a backend that declares itself
+**Replay verification** (`tpt-intellect-verify`): for a backend that declares itself
 deterministic (the `deterministic` capability tag), any decision can be re-executed on the
 canonical request and compared with the claimed answer — outcome equality and a digest over
-every field of the typed decision. A [`ProofBundle`](../crates/intellect-verify/src/proof.rs)
+every field of the typed decision. A [`ProofBundle`](../crates/tpt-intellect-verify/src/proof.rs)
 attests one decision: canonical request digest + decision digest + provenance digest +
 boundary, with tamper detection tested field by field.
 
 This is honest verification with a precise guarantee: *the same deterministic backend, on
 the same request, produces the same answer.* It says nothing about whether the answer is
-*correct* — that is evaluation's job (`intellect-specialist`), not verification's.
+*correct* — that is evaluation's job (`tpt-intellect-specialist`), not verification's.
 
 ## Formal verification — investigated, deferred
 
@@ -29,8 +29,8 @@ the same request, produces the same answer.* It says nothing about whether the a
   the absence of action-execution bugs by construction.
 * **What a proof effort would add**: machine-checked proofs that e.g. `Limits` rejection
   implies the property being bounded, or that `RecencyList` maintains its link invariants.
-  Feasible targets: `intellect-cache::lru` (the most intricate safe code in the workspace)
-  and `intellect-specialist`'s calibration arithmetic.
+  Feasible targets: `tpt-intellect-cache::lru` (the most intricate safe code in the workspace)
+  and `tpt-intellect-specialist`'s calibration arithmetic.
 * **Why deferred**: proof tooling is nightly-gated (Kani) or requires annotation
   investment across fourteen crates whose public API is still pre-1.0. The cost/benefit
   flips at production hardening (todo.md Phase 19).
@@ -68,5 +68,5 @@ the same request, produces the same answer.* It says nothing about whether the a
 
 Verification is opt-in at every layer: proving requires an explicit boundary declaration;
 nothing in the pipeline, cache, cascade or ensemble verifies unless asked; the `serde`
-feature is opt-in. A workspace that never touches `intellect-verify` behaves identically
+feature is opt-in. A workspace that never touches `tpt-intellect-verify` behaves identically
 to one that verifies every decision.
