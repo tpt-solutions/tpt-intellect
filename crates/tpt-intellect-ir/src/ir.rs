@@ -202,7 +202,10 @@ impl BackendRequirement {
     /// Checks the requirement against declared capabilities, returning the reasons it is
     /// unsatisfied (empty means satisfied).
     #[must_use]
-    pub fn unsatisfied_reasons(&self, backend: &dyn tpt_intellect_backend::BackendInfo) -> Vec<String> {
+    pub fn unsatisfied_reasons(
+        &self,
+        backend: &dyn tpt_intellect_backend::BackendInfo,
+    ) -> Vec<String> {
         let capabilities = backend.capabilities();
         let mut reasons = Vec::new();
         if let Some(pinned) = &self.pinned_backend {
