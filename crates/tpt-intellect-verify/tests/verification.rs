@@ -55,19 +55,21 @@ impl IntelligenceBackend<Value> for Deterministic {
         request: &IntelligenceRequest<Value>,
     ) -> Result<IntelligenceResponse<Value>, BackendError> {
         let outcome = match request.question {
-            DecisionKind::Choice => DecisionOutcome::Choice(tpt_intellect_core::CategoricalChoice {
-                chosen: request.candidates[0].value.clone(),
-                distribution: vec![
-                    (
-                        request.candidates[0].value.clone(),
-                        Probability::new(0.7).unwrap(),
-                    ),
-                    (
-                        request.candidates[1].value.clone(),
-                        Probability::new(0.3).unwrap(),
-                    ),
-                ],
-            }),
+            DecisionKind::Choice => {
+                DecisionOutcome::Choice(tpt_intellect_core::CategoricalChoice {
+                    chosen: request.candidates[0].value.clone(),
+                    distribution: vec![
+                        (
+                            request.candidates[0].value.clone(),
+                            Probability::new(0.7).unwrap(),
+                        ),
+                        (
+                            request.candidates[1].value.clone(),
+                            Probability::new(0.3).unwrap(),
+                        ),
+                    ],
+                })
+            }
             _ => DecisionOutcome::Binary(BinaryDecision {
                 outcome: BinaryOutcome::True,
                 probability: Probability::new(0.9).unwrap(),

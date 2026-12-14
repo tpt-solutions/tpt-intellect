@@ -199,10 +199,12 @@ mod tests {
             ) -> Result<tpt_intellect_core::IntelligenceResponse<()>, BackendError> {
                 Ok(tpt_intellect_core::IntelligenceResponse::new(
                     tpt_intellect_core::Decision::new(
-                        tpt_intellect_core::DecisionOutcome::Binary(tpt_intellect_core::BinaryDecision {
-                            outcome: tpt_intellect_core::BinaryOutcome::True,
-                            probability: tpt_intellect_core::Probability::ONE,
-                        }),
+                        tpt_intellect_core::DecisionOutcome::Binary(
+                            tpt_intellect_core::BinaryDecision {
+                                outcome: tpt_intellect_core::BinaryOutcome::True,
+                                probability: tpt_intellect_core::Probability::ONE,
+                            },
+                        ),
                         tpt_intellect_core::Confidence::CERTAIN,
                     ),
                     tpt_intellect_core::ResultMetadata::from_backend(BackendId::new("stable")),
