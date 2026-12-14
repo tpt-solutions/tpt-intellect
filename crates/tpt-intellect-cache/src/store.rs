@@ -160,6 +160,8 @@ mod tests {
         BackendId, Confidence, Decision, DecisionKind, DecisionOutcome, IntelligenceRequest,
         IntelligenceResponse, ResultMetadata, Score, StructuredInput, Value,
     };
+    #[cfg(feature = "serde")]
+    use tpt_intellect_core::{BinaryDecision, BinaryOutcome, Probability};
 
     fn scratch_dir(name: &str) -> PathBuf {
         let unique = SystemTime::now()

@@ -1,10 +1,14 @@
 //! Integration tests exercising the cache public API as an external caller would.
 
 use std::sync::Arc;
+#[cfg(feature = "serde")]
+use std::time::{Duration, SystemTime};
 
 use tpt_intellect_cache::{
     BackendIdentity, CacheOrigin, CachePolicy, CacheStatistics, DecisionCache,
 };
+#[cfg(feature = "serde")]
+use tpt_intellect_cache::{CacheRecord, DirectoryStore, PersistentCacheStore};
 use tpt_intellect_core::{
     BackendId, BinaryDecision, BinaryOutcome, Confidence, Decision, DecisionKind, DecisionOutcome,
     IntelligenceRequest, IntelligenceResponse, Probability, ResultMetadata, StructuredInput, Value,
