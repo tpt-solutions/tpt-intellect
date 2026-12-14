@@ -47,10 +47,6 @@ rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 authors = ["TPT Solutions"]
 repository = "https://github.com/tpt-solutions/tpt-intellect"
-homepage = "https://github.com/tpt-solutions/tpt-intellect"
-documentation = "https://docs.rs/tpt-intellect"
-keywords = ["intelligence", "decision", "probability", "inference", "rust"]
-categories = ["algorithms", "science", "mathematics"]
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
