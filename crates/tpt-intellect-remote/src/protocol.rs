@@ -172,11 +172,47 @@ where
     serde_json::to_vec(&response).map_err(io::Error::other)
 }
 
+/// The largest protocol line accepted, in bytes, including its newline. Longer lines are
+/// refused rather than buffered, so a peer cannot force unbounded allocation by never sending
+/// a newline. Chosen as a default; raise it if legitimate requests need more.
+pub const MAX_LINE_BYTES: usize = 4 * 1024 * 1024;
+
+/// Reads one newline-terminated line of at most `max` bytes, including the newline.
+///
+/// Returns `Ok(None)` at end of input. A longer line is an error of kind
+/// [`io::ErrorKind::InvalidData`]; the rest of that line is not consumed, so the stream must
+/// be closed after such an error.
+///
+/// # Errors
+/// IO failures propagate. An over-long line is refused with `InvalidData`.
+pub fn read_bounded_line(
+    input: &mut impl std::io::BufRead,
+    max: usize,
+) -> io::Result<Option<Vec<u8>>> {
+    use std::io::{BufRead, Read};
+    let mut line = Vec::new();
+    // One byte past the limit is enough to tell "exactly at the limit" from "over it".
+    let read = (&mut *input)
+        .take(max as u64 + 1)
+        .read_until(b'\n', &mut line)?;
+    if read == 0 {
+        return Ok(None);
+    }
+    if line.len() > max {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("protocol line exceeds {max} bytes"),
+        ));
+    }
+    Ok(Some(line))
+}
+
 /// Serves line-delimited protocol requests from `input` until EOF, writing one response
 /// line per request. This is the loop a stdio service runs.
 ///
 /// # Errors
-/// IO failures on the underlying streams propagate.
+/// IO failures on the underlying streams propagate. A line longer than [`MAX_LINE_BYTES`] is
+/// refused with `InvalidData` and ends the loop.
 pub fn serve_stream<T>(
     backend: &dyn IntelligenceBackend<T>,
     model: &ModelInfo,
@@ -187,12 +223,10 @@ where
     T: serde::de::DeserializeOwned + serde::Serialize,
 {
     loop {
-        let mut line = String::new();
-        let read = input.read_line(&mut line)?;
-        if read == 0 {
+        let Some(line) = read_bounded_line(&mut input, MAX_LINE_BYTES)? else {
             return Ok(()); // EOF: clean shutdown
-        }
-        let response = serve_bytes(backend, model, line.as_bytes())?;
+        };
+        let response = serve_bytes(backend, model, &line)?;
         output.write_all(&response)?;
         output.write_all(b"\n")?;
         output.flush()?;
@@ -334,5 +368,44 @@ mod tests {
         let text = String::from_utf8(output).unwrap();
         assert_eq!(text.lines().count(), 2);
         let _ = Value::Null;
+    }
+
+    #[test]
+    fn bounded_reader_accepts_lines_up_to_the_limit() {
+        // "abc\n" is 4 bytes, so a limit of 4 admits it exactly.
+        let mut input: &[u8] = b"abc\n";
+        assert_eq!(
+            read_bounded_line(&mut input, 4).unwrap(),
+            Some(b"abc\n".to_vec())
+        );
+        assert_eq!(read_bounded_line(&mut input, 4).unwrap(), None, "EOF");
+    }
+
+    #[test]
+    fn bounded_reader_refuses_lines_over_the_limit() {
+        let mut input: &[u8] = b"abcdef\n";
+        let error = read_bounded_line(&mut input, 4).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+    }
+
+    #[test]
+    fn bounded_reader_refuses_an_unterminated_flood() {
+        // A peer that never sends a newline must not get unbounded buffering.
+        let flood = vec![b'x'; 10_000];
+        let mut input: &[u8] = &flood;
+        let error = read_bounded_line(&mut input, 1_024).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+    }
+
+    #[test]
+    fn serve_stream_refuses_an_oversized_request_and_stops() {
+        let jev = JevStyleBackend::new();
+        let flood = vec![b'x'; MAX_LINE_BYTES + 16];
+        let mut output = Vec::new();
+        let error =
+            serve_stream::<serde_json::Value>(&jev, &model(), flood.as_slice(), &mut output)
+                .unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+        assert!(output.is_empty(), "nothing is answered for a refused line");
     }
 }

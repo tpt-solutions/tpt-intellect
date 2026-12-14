@@ -118,19 +118,22 @@ impl RemoteTransport for SubprocessTransport {
             .pipes
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        use std::io::{BufRead, Write};
+        use std::io::Write;
         pipes.stdin.write_all(request)?;
         pipes.stdin.write_all(b"\n")?;
         pipes.stdin.flush()?;
-        let mut line = String::new();
-        let read = pipes.stdout.read_line(&mut line)?;
-        if read == 0 {
+        let Some(mut line) =
+            crate::protocol::read_bounded_line(&mut pipes.stdout, crate::protocol::MAX_LINE_BYTES)?
+        else {
             return Err(io::Error::new(
                 io::ErrorKind::UnexpectedEof,
                 "the service closed the pipe",
             ));
+        };
+        while matches!(line.last(), Some(b'\n' | b'\r')) {
+            line.pop();
         }
-        Ok(line.trim_end_matches(['\r', '\n']).as_bytes().to_vec())
+        Ok(line)
     }
 }
 
