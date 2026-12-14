@@ -186,9 +186,7 @@ Information-aware escalation:
       (`InformationPolicy.minimum_useful_gain`)
 * [x] Define compute-cost versus information-gain policy. (gain-per-cost-unit floor;
       free escalations skip the ratio test)
-* [~] Integrate Augur information-theoretic calculations. (blocked, as with Axiom:
-      `entropy_bits`/`binary_entropy_bits` in `information.rs` are the documented seam
-      where `tpt-augur`'s primitives land once it publishes)
+* [~] Integrate Augur information-theoretic calculations. (re-checked: Augur is a sampling and inference runtime, not an entropy library, and it is not a dependency yet. `entropy_bits`/`binary_entropy_bits` in `information.rs` stay as they are. Blocked on a decision to depend on Augur, not on publication)
 * [x] Estimate expected information gain before escalation.
 * [x] Support information-gain-based candidate selection.
       (`PriorDistributionScorer` + `tpt-intellect-reduce` top-K: negligible-probability
@@ -234,9 +232,7 @@ Budgeting:
 * [x] Define pluggable combination strategies. (`CombinationStrategy` trait over
       `MemberResponse`s; deterministic; kind-mismatched or unsupported outcomes are
       `EnsembleError::Incombinable`)
-* [~] Integrate Bayesian combination through Augur where appropriate. (blocked, as with
-      Axiom: `LogLinearPooling` — a weighted log-opinion pool — is the documented seam
-      where `tpt-augur`'s Bayesian machinery lands once it publishes)
+* [~] Integrate Bayesian combination through Augur where appropriate. (re-checked: `LogLinearPooling` is a weighted log-opinion pool, and its weights can be fitted offline by `fit_log_linear_weights` in `tpt-intellect-ensemble`. Augur's inference engines could supply posteriors, but that is a decision for the owner, not a publication blocker)
 * [x] Benchmark ensemble latency and quality. (`benches/ensemble.rs` for latency at
       1/2/4/8 members concurrent vs sequential; the quality property — voting beats the
       average member and matches the best — asserted in `tests/ensemble.rs`)
@@ -258,10 +254,8 @@ Budgeting:
       deliberately lacks)
 * [x] Implement local model adapter. (`FnBackend`: any `request → response` function
       behind the full backend contract)
-* [~] Implement `tpt-infer` adapter. (blocked: `tpt-infer` is an unpublished skeleton;
-      `FnBackend` is the documented bridge, per `docs/ECOSYSTEM.md`)
-* [~] Implement `tpt-augur` adapter. (blocked: `tpt-augur` is an unpublished skeleton;
-      `FnBackend` and the `tpt-intellect-policy` entropy seam are the documented bridges)
+* [x] Implement `tpt-infer` adapter. (re-checked: `tpt-infer` is a real, integrated git dependency behind the `infer` feature, with an adapter test suite, a latency benchmark and an allocation guard; `tpt-infer` is still not on crates.io, so the git dependency stays)
+* [~] Implement `tpt-augur` adapter. (re-checked: `tpt-augur` is no longer a skeleton. It is a real compiler and runtime of about 9.6k lines, and its `tpt_augur_runtime::run(model, opts)` is a library entry point that builds with a plain Rust toolchain. Not started: it needs a dependency on the frontend, IR and runtime crates, which is a decision for the owner; `FnBackend` and the `tpt-intellect-policy` entropy seam remain the bridges)
 * [x] Implement experimental Jev adapter. (`jev::JevStyleBackend` — the in-repo,
       executable expression of the Jev pattern — plus the `jev_service` protocol
       binary; the real bridge attaches to a published Jev via `FnBackend` or
