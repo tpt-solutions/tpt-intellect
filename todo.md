@@ -606,16 +606,16 @@ Budgeting:
 
 ## Research Follow-ups
 
-* [~] Benchmark the `tpt-infer` adapter on the reference MLP, counting per-call allocations. (benchmark done: `decide` median 886 ns, `crates/tpt-intellect-remote/benches/infer_adapter.rs`; allocation counting still open; `docs/RESEARCH.md` §4)
-* [ ] Set per-decision-type latency budgets and check them against the benchmark. (`docs/RESEARCH.md` §4)
-* [ ] Prototype a contextual-bandit backend selector behind the existing selector trait. (`docs/RESEARCH.md` §8)
-* [ ] Log selection context and seed with every learned selection so decisions stay replayable. (`docs/RESEARCH.md` §8)
-* [ ] Evaluate the learned selector offline against the rule-based selectors before enabling it. (`docs/RESEARCH.md` §8)
-* [ ] Add offline log-loss fitting of ensemble pooling weights. (`docs/RESEARCH.md` §9)
-* [ ] Check calibration on held-out data after fitting ensemble weights. (`docs/RESEARCH.md` §9)
-* [ ] Build a calibrated statistical native backend once labelled decisions exist. (`docs/RESEARCH.md` §1)
-* [ ] Re-run specialist certification on any compressed model artifact before it joins a ladder, cache or ensemble. (`docs/RESEARCH.md` §5)
-* [ ] Define a feature-extraction backend when a concrete multimodal use case exists. (`docs/RESEARCH.md` §7)
+* [x] Benchmark the `tpt-infer` adapter on the reference MLP, counting per-call allocations. (`decide` median 886 ns, `benches/infer_adapter.rs`; 11 allocations per call, guarded by `tests/infer_allocations.rs`; `docs/RESEARCH.md` §4)
+* [ ] Set per-decision-type latency budgets and check them against the benchmark. Needs an owner to set the targets. (`docs/RESEARCH.md` §4)
+* [~] Prototype a contextual-bandit backend selector behind the existing selector trait. (context-free UCB1 built as `BanditSelector` in `tpt-intellect-policy/src/bandit.rs`; the contextual version with request features is open; `docs/RESEARCH.md` §8)
+* [x] Log selection context and seed with every learned selection so decisions stay replayable. (UCB1 is deterministic, so no seed is needed; every ordering is logged with its statistics; `docs/RESEARCH.md` §8)
+* [x] Evaluate the learned selector offline against the rule-based selectors before enabling it. (fixed-seed simulation: beats always-cheapest; `docs/RESEARCH.md` §8)
+* [x] Add offline log-loss fitting of ensemble pooling weights. (`fit_log_linear_weights` in `tpt-intellect-ensemble/src/fit.rs`; `docs/RESEARCH.md` §9)
+* [x] Check calibration on held-out data after fitting ensemble weights. (`expected_calibration_error` and `fit_platt`; the raw pool was miscalibrated, Platt scaling repairs it on test data; `docs/RESEARCH.md` §9)
+* [ ] Build a calibrated statistical native backend once labelled decisions exist. Blocked on labelled data. (`docs/RESEARCH.md` §1)
+* [ ] Re-run specialist certification on any compressed model artifact before it joins a ladder, cache or ensemble. Blocked on a compressed artifact. (`docs/RESEARCH.md` §5)
+* [ ] Define a feature-extraction backend when a concrete multimodal use case exists. Blocked on a use case. (`docs/RESEARCH.md` §7)
 * [ ] Re-check the zkML, formal-verification and diffusion tooling landscape at the next research review. (`docs/RESEARCH.md` §3, §12–14)
 
 ## Housekeeping

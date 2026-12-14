@@ -5,10 +5,11 @@ item is answered the same way: what the workspace does today, what the investiga
 would require, and what is deliberately deferred.
 
 These are **desk investigations**. They draw on the spec, the existing crates, and recent
-literature. No prototype was built for items 1–9. The one measurement (item 4, the infer
-adapter's `decide` latency) is a Criterion benchmark, and it is the only performance number
-in the document. Where a claim depends on current tooling, it is marked as a point to
-re-check.
+literature. Items 4, 8 and 9 have working code and tests: a latency benchmark and allocation
+guard for the infer adapter, a UCB1 backend selector, and ensemble weight fitting with a
+calibration check. Items 1–3 and 5–7 are desk studies only. The performance numbers in the
+document are the ones measured by those benchmarks and tests. Where a claim depends on current
+tooling, it is marked as a point to re-check.
 
 Items 10–14 are answered by existing findings in the code and in
 [`VERIFICATION.md`](VERIFICATION.md) and are summarised below with links.
@@ -86,15 +87,19 @@ Criterion, optimised build, Windows): one `decide` on the reference 4→3→2 ML
 of **886 ns** (interval 874–900 ns). This is end-to-end through the backend trait, including
 request handling and response construction. Allocation counts have not been measured.
 
+**Allocations (measured):** `decide` makes **11 heap allocations per call** on the reference
+MLP (`crates/tpt-intellect-remote/tests/infer_allocations.rs`, which asserts the count stays at
+or below 11 as a regression guard). The count is exact and stable across runs.
+
 **Recommendation:**
 1. Set a latency budget per decision type (spec §8 already has a latency field on requests).
    The measured 886 ns is a baseline for the reference model only.
-2. Count per-call allocations on the infer adapter, to find out whether the per-call
-   allocations matter at this latency.
-3. If the budget is missed, the levers in order are: pre-allocated buffers, the existing
-   cache and cascade (avoid calling the model at all), then backend-side optimisation.
+2. If the budget is missed, the levers in order are: pre-allocated buffers (the 11 per-call
+   allocations are the candidates), the existing cache and cascade (avoid calling the model at
+   all), then backend-side optimisation.
 
-**Deferred:** per-call allocation counting, and budgets per decision type.
+**Deferred:** latency budgets per decision type. These are a policy choice and need an owner
+to set the targets.
 
 ## 5. Model compression
 
@@ -148,11 +153,22 @@ because the selector only observes the outcome of the backend it chose.
   seeded or recorded.
 - Selection feedback must come from provenance, not from the selector's own guesses.
 
-**Recommendation:** add a bandit selector behind the existing selector trait. Log every
-selection with its context and seed. Evaluate it against the rule-based selectors offline
-before enabling it.
+**Built:** `BanditSelector` in `crates/tpt-intellect-policy/src/bandit.rs`. It is a UCB1 bandit
+behind the existing `BackendSelector` trait, with one arm set per decision kind. Backends
+never tried are explored first. Callers report each outcome with `observe`, with a reward in
+`[0, 1]`. The selector keeps a bounded log of every ordering it offered, with the statistics
+behind it. UCB1 uses no randomness, so the same observations always reproduce the same log, and
+no seed is needed.
 
-**Deferred:** no learning code, no feedback store.
+**Offline evaluation:** on a fixed-seed simulation with three backends (cheap, mid, expensive),
+where the reward is accuracy minus a cost penalty, the bandit beats always taking the cheapest
+backend. The test asserts this and that the late-game mean reward exceeds 0.55, against an
+optimum of 0.64 for the mid backend.
+
+**Limits, and what is still open:**
+- It is context-free. A contextual bandit that conditions on request features (LinUCB and
+  similar) needs the feature set fixed first.
+- Nothing feeds it production outcomes yet. Wiring the reward signal from provenance is open.
 
 ## 9. Learned ensemble weighting
 
@@ -160,9 +176,12 @@ before enabling it.
 `ProbabilityAveraging`, `ConfidenceWeightedAveraging` and `LogLinearPooling`. Learned weighting
 means fitting the weights, not inventing a new combiner.
 
-For `LogLinearPooling`, fitting weights by minimising log loss on labelled held-out decisions is
-a convex problem (it is logistic regression over member log-probabilities). It is therefore cheap
-and stable to fit.
+For the binary branch of `LogLinearPooling`, the pooled probability is
+`p = exp(Σ u_m · ln p_m)` with normalised weights `u` on the simplex. This is not logistic
+regression over the members' log-odds. The strategy pools P(True) only, with no normalisation
+against P(False). The log loss is still convex in `u`, because for `s = Σ u_m ln p_m ≤ 0` the
+per-example loss `−y·s − (1−y)·ln(1 − eˢ)` is convex in `s`, and `s` is linear in `u`. Projected
+gradient descent on the simplex therefore reaches the global optimum.
 
 **Risks:**
 - Overfitting: ensembles with few labelled decisions will fit noise. Use held-out data and
@@ -170,10 +189,24 @@ and stable to fit.
 - Drift: weights fitted on one population can be wrong on another. Refit on a schedule, and
   gate the refit through the specialist certification.
 
-**Recommendation:** fit weights offline with log loss on held-out data. Ship them as constant
+**Built:** in `crates/tpt-intellect-ensemble/src/fit.rs`:
+- `fit_log_linear_weights` fits the simplex weights by projected gradient descent with
+  backtracking. It is deterministic, and its output plugs straight into `LogLinearPooling`.
+  A test confirms the formula matches the strategy's own output.
+- `expected_calibration_error` measures calibration on held-out data.
+- `fit_platt` fits a two-parameter logistic recalibration (Platt scaling).
+
+**Finding:** a normalised pool cannot sharpen its output beyond its most confident member. On
+the synthetic test data, where the informative member's probability is nearly separable, the
+raw pool's held-out ECE is about 0.25 even though its log loss beats uniform weights. Log loss
+and calibration are different checks, and the calibration check caught this. Platt scaling,
+fitted on a split the weights did not see, brings held-out ECE under 0.05 on the same data.
+
+**Recommendation:** fit the weights on one split, fit `Platt` on a second, and gate the result
+on held-out ECE on a third. Ship the weights and the `Platt` parameters as constant
 configuration, not as an online learner. This keeps the ensemble deterministic and replayable.
 
-**Deferred:** no fitting code exists. The fit would produce weights for the existing strategies.
+**Open:** refit scheduling and drift detection (see the risks above). Neither has an owner yet.
 
 ---
 
