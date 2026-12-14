@@ -1,11 +1,9 @@
 //! Integration tests exercising the cache public API as an external caller would.
 
 use std::sync::Arc;
-use std::time::{Duration, SystemTime};
 
 use tpt_intellect_cache::{
-    BackendIdentity, CacheOrigin, CachePolicy, CacheRecord, CacheStatistics, DecisionCache,
-    DirectoryStore, PersistentCacheStore,
+    BackendIdentity, CacheOrigin, CachePolicy, CacheStatistics, DecisionCache,
 };
 use tpt_intellect_core::{
     BackendId, BinaryDecision, BinaryOutcome, Confidence, Decision, DecisionKind, DecisionOutcome,

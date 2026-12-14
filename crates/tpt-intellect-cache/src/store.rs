@@ -157,9 +157,8 @@ mod tests {
     use crate::key::BackendIdentity;
     use std::time::Duration;
     use tpt_intellect_core::{
-        BackendId, BinaryDecision, BinaryOutcome, Confidence, Decision, DecisionKind,
-        DecisionOutcome, IntelligenceRequest, IntelligenceResponse, Probability, ResultMetadata,
-        Score, StructuredInput, Value,
+        BackendId, Confidence, Decision, DecisionKind, DecisionOutcome, IntelligenceRequest,
+        IntelligenceResponse, ResultMetadata, Score, StructuredInput, Value,
     };
 
     fn scratch_dir(name: &str) -> PathBuf {

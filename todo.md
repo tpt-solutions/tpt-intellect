@@ -620,5 +620,5 @@ Budgeting:
 
 ## Housekeeping
 
-* [ ] Remove the unused imports clippy reports in `tpt-intellect-cache` tests and one `tpt-intellect-policy` test.
-* [ ] Push local `master` commits to the remote after review.
+* [x] Remove the unused imports clippy reports in `tpt-intellect-cache` tests and `src/store.rs` tests. (`cargo clippy --workspace --all-targets` is now warning-free)
+* [x] Push local `master` commits to the remote after review. (`origin/master` is in sync)
