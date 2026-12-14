@@ -135,6 +135,7 @@ fn parse_csv(text: &str) -> Result<Vec<Job>, Box<dyn Error>> {
 
     let mut order: Vec<String> = Vec::new();
     let mut grouped: BTreeMap<String, Job> = BTreeMap::new();
+    let mut chosen_rows: BTreeMap<String, usize> = BTreeMap::new();
     for (line_number, line) in lines.enumerate() {
         let fields: Vec<&str> = line.split(',').map(str::trim).collect();
         if fields.len() != 7 {
@@ -187,6 +188,7 @@ fn parse_csv(text: &str) -> Result<Vec<Job>, Box<dyn Error>> {
         if chosen {
             job.chosen = job.candidates.len();
             job.outcome = outcome;
+            *chosen_rows.entry(job_id.clone()).or_insert(0) += 1;
         }
         job.candidates.push(candidate);
     }
@@ -194,10 +196,15 @@ fn parse_csv(text: &str) -> Result<Vec<Job>, Box<dyn Error>> {
     let mut jobs = Vec::with_capacity(order.len());
     for job_id in order {
         let job = grouped.remove(&job_id).expect("recorded above");
-        if !job.candidates.is_empty() && job.candidates.get(job.chosen).is_none() {
-            return Err(format!("job {}: no row marked chosen", job.job_id).into());
+        match chosen_rows.get(&job.job_id).copied().unwrap_or(0) {
+            1 => jobs.push(job),
+            0 => return Err(format!("job {}: no row marked chosen", job.job_id).into()),
+            n => {
+                return Err(
+                    format!("job {}: {n} rows marked chosen, expected 1", job.job_id).into(),
+                );
+            }
         }
-        jobs.push(job);
     }
     Ok(jobs)
 }
@@ -276,6 +283,24 @@ mod tests {
         assert_eq!(jobs[0].chosen, 1);
         assert_eq!(jobs[0].outcome, Some(0.7));
         assert_eq!(jobs[1].outcome, Some(0.9));
+    }
+
+    #[test]
+    fn rejects_a_job_with_no_chosen_row() {
+        let bad = "job_id,technician_id,skill_match,distance_km,load,chosen,outcome\n\
+            J1,A,0.9,5,0.1,0,\n\
+            J1,B,0.2,40,0.9,0,\n";
+        let error = parse_csv(bad).unwrap_err().to_string();
+        assert!(error.contains("no row marked chosen"), "{error}");
+    }
+
+    #[test]
+    fn rejects_a_job_with_two_chosen_rows() {
+        let bad = "job_id,technician_id,skill_match,distance_km,load,chosen,outcome\n\
+            J1,A,0.9,5,0.1,1,0.5\n\
+            J1,B,0.2,40,0.9,1,0.5\n";
+        let error = parse_csv(bad).unwrap_err().to_string();
+        assert!(error.contains("expected 1"), "{error}");
     }
 
     #[test]
