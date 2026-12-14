@@ -3,12 +3,12 @@
 
 use std::sync::Arc;
 
+use tpt_infer::prelude::{GraphBuilder, Sh};
 use tpt_intellect_backend::IntelligenceBackend;
 use tpt_intellect_core::{
     Candidate, DecisionKind, DecisionOutcome, IntelligenceRequest, StructuredInput, Value,
 };
 use tpt_intellect_remote::infer_backend::InferClassificationBackend;
-use tpt_infer::prelude::{GraphBuilder, Sh};
 
 /// The 2-layer MLP from the `tpt-infer` docs: x [1,4] → MatMul(w1 [4,3]) → Relu →
 /// MatMul(w2 [3,2]) — two output classes.

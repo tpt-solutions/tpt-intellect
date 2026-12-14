@@ -166,14 +166,16 @@ fn fn_backend_adapts_a_local_model_and_serves_over_the_protocol() {
             .unwrap_or(0.0);
             Ok(IntelligenceResponse::new(
                 tpt_intellect_core::Decision::new(
-                    tpt_intellect_core::DecisionOutcome::Binary(tpt_intellect_core::BinaryDecision {
-                        outcome: if amount >= 100.0 {
-                            tpt_intellect_core::BinaryOutcome::True
-                        } else {
-                            tpt_intellect_core::BinaryOutcome::False
+                    tpt_intellect_core::DecisionOutcome::Binary(
+                        tpt_intellect_core::BinaryDecision {
+                            outcome: if amount >= 100.0 {
+                                tpt_intellect_core::BinaryOutcome::True
+                            } else {
+                                tpt_intellect_core::BinaryOutcome::False
+                            },
+                            probability: tpt_intellect_core::Probability::ONE,
                         },
-                        probability: tpt_intellect_core::Probability::ONE,
-                    }),
+                    ),
                     tpt_intellect_core::Confidence::CERTAIN,
                 ),
                 tpt_intellect_core::ResultMetadata::from_backend(BackendId::new("threshold-rule")),

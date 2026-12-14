@@ -133,7 +133,9 @@ mod tests {
                         DecisionOutcome::Score(Score::new(0.42, 0.0, 1.0)),
                         tpt_intellect_core::Confidence::new(0.9).unwrap(),
                     ),
-                    tpt_intellect_core::ResultMetadata::from_backend(BackendId::new("fixed-scorer")),
+                    tpt_intellect_core::ResultMetadata::from_backend(BackendId::new(
+                        "fixed-scorer",
+                    )),
                 ))
             },
         );

@@ -18,9 +18,9 @@
 //! {"op":"capabilities"}
 //! ```
 
+use std::io::{self, BufReader, Write};
 use tpt_intellect_remote::jev::JevStyleBackend;
 use tpt_intellect_remote::protocol::serve_stream;
-use std::io::{self, BufReader, Write};
 
 fn main() -> io::Result<()> {
     let jev = JevStyleBackend::new();

@@ -41,6 +41,8 @@
 
 use std::sync::Mutex;
 
+use tpt_infer::prelude::{self, BumpArena, ComputationGraph};
+use tpt_infer_ops::AnyBackend;
 use tpt_intellect_backend::{
     BackendCapabilities, BackendError, BackendInfo, Health, IntelligenceBackend,
 };
@@ -48,8 +50,6 @@ use tpt_intellect_core::{
     BackendId, Classification, Confidence, Decision, DecisionKind, DecisionOutcome,
     IntelligenceRequest, IntelligenceResponse, Probability, ResultMetadata,
 };
-use tpt_infer::prelude::{self, BumpArena, ComputationGraph};
-use tpt_infer_ops::AnyBackend;
 
 /// An `tpt-infer` computation graph exposed as a classification backend.
 pub struct InferClassificationBackend {

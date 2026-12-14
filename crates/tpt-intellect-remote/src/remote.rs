@@ -14,12 +14,12 @@
 use std::io;
 use std::marker::PhantomData;
 
+use serde::Serialize;
+use serde::de::DeserializeOwned;
 use tpt_intellect_backend::{
     BackendCapabilities, BackendError, BackendInfo, Health, IntelligenceBackend,
 };
 use tpt_intellect_core::{BackendId, IntelligenceRequest, IntelligenceResponse};
-use serde::Serialize;
-use serde::de::DeserializeOwned;
 
 use crate::ModelInfo;
 use crate::protocol::{

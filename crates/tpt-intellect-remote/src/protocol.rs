@@ -18,12 +18,12 @@
 //! Every response carries `ok`; failures carry `error`. Malformed protocol traffic gets a
 //! well-formed `ok: false` response — a service never hangs up on bad input (spec §15).
 
+use std::io;
 use tpt_intellect_backend::convert::json::{JsonDecoder, JsonEncoder};
 use tpt_intellect_backend::{BackendError, IntelligenceBackend, RequestEncoder, ResponseDecoder};
 #[cfg(test)]
 use tpt_intellect_core::StructuredInput;
 use tpt_intellect_core::{IntelligenceRequest, IntelligenceResponse};
-use std::io;
 
 use crate::ModelInfo;
 
@@ -135,7 +135,9 @@ where
                 Ok(request) => {
                     // The wire kind must agree with the request's question, exactly as the
                     // in-process codec demands.
-                    if wire.kind != tpt_intellect_backend::convert::json::kind_name(request.question) {
+                    if wire.kind
+                        != tpt_intellect_backend::convert::json::kind_name(request.question)
+                    {
                         ProtocolResponse::failure(BackendError::MalformedRequest {
                             reason: format!(
                                 "wire kind '{}' does not match the question kind",
