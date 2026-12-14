@@ -618,3 +618,12 @@ Budgeting:
 * [x] Push local `master` commits to the remote after review. (`origin/master` is in sync)
 * [ ] Bound the line reads in the remote protocol serve loop and the subprocess client. Both call `read_line` with no size limit, so a peer that never sends a newline can force unbounded allocation. Needs a chosen limit and a test. (`crates/tpt-intellect-remote/src/protocol.rs`, `transport.rs`; `docs/SECURITY_AUDIT_SCOPE.md` item 1)
 * [ ] Commission the external security audit using `docs/SECURITY_AUDIT_SCOPE.md`. Needs an owner and a budget.
+
+## Workload: Technician Assignment (spec §5)
+
+* [x] Build a shadow-mode replay harness: agreement, calibration (ECE) and outcome split, with no effect on live assignments. (`crates/tpt-intellect/examples/shadow_dispatch.rs`; `docs/SHADOW_MODE.md`)
+* [ ] Owner confirms or replaces the CSV schema and the reward definition. (`docs/SHADOW_MODE.md`)
+* [ ] Owner exports a sample of historical jobs in the agreed schema.
+* [ ] Run the harness on the real sample and record agreement, ECE and the outcome split.
+* [ ] If ECE is high, fit and apply Platt scaling on a split and re-measure.
+* [ ] Owner decides whether to move from shadow mode to a controlled trial.
