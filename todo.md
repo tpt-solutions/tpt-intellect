@@ -587,17 +587,17 @@ Budgeting:
 
 ## Long-Term Research
 
-* [ ] Investigate native TPT intelligence models.
-* [ ] Investigate models trained specifically for structured decisions.
-* [ ] Investigate non-autoregressive intelligence architectures.
-* [ ] Investigate extremely low-latency inference.
-* [ ] Investigate model compression.
-* [ ] Investigate hardware-specific intelligence execution.
-* [ ] Investigate multimodal structured intelligence.
-* [ ] Investigate learned backend selection.
-* [ ] Investigate learned ensemble weighting.
-* [ ] Investigate intelligence compilation.
-* [ ] Investigate Intelligence IR optimisation.
-* [ ] Investigate formal verification of intelligence pipelines.
-* [ ] Investigate cryptographically verifiable intelligence.
-* [ ] Investigate zero-knowledge intelligence execution.
+* [x] Investigate native TPT intelligence models. (desk study: a native model is a backend; start with calibrated statistical models; see `docs/RESEARCH.md` §1)
+* [x] Investigate models trained specifically for structured decisions. (objectives per decision kind; calibration is the binding constraint; `docs/RESEARCH.md` §2)
+* [x] Investigate non-autoregressive intelligence architectures. (moot for fixed-output decisions; text-only concern; `docs/RESEARCH.md` §3)
+* [x] Investigate extremely low-latency inference. (cost is allocation and the trait boundary, not the model; no measurements yet; `docs/RESEARCH.md` §4)
+* [x] Investigate model compression. (producer-side concern; compressed artifacts must be re-certified; `docs/RESEARCH.md` §5)
+* [x] Investigate hardware-specific intelligence execution. (out of scope for core; see `docs/PERFORMANCE.md`)
+* [x] Investigate multimodal structured intelligence. (feature extraction belongs in a backend; no use case yet; `docs/RESEARCH.md` §7)
+* [x] Investigate learned backend selection. (contextual bandit behind the selector trait; must log for replay; `docs/RESEARCH.md` §8)
+* [x] Investigate learned ensemble weighting. (fit `LogLinearPooling`-style weights offline by log loss; `docs/RESEARCH.md` §9)
+* [x] Investigate intelligence compilation. (implemented in `tpt-intellect-ir` `compile.rs`)
+* [x] Investigate Intelligence IR optimisation. (implemented in `tpt-intellect-ir` `optimize.rs`)
+* [x] Investigate formal verification of intelligence pipelines. (see `docs/VERIFICATION.md`)
+* [x] Investigate cryptographically verifiable intelligence. (see `docs/VERIFICATION.md`)
+* [x] Investigate zero-knowledge intelligence execution. (see `docs/VERIFICATION.md`)
