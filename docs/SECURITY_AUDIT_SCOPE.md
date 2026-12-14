@@ -12,11 +12,10 @@ reviewer should examine first, and what is already known about each.
 ### 1. Remote protocol parsing (untrusted input)
 - `crates/tpt-intellect-remote/src/protocol.rs`: `serve` reads line-delimited JSON requests
   from any input stream and deserialises them.
-- **Known issue:** the serve loop calls `read_line` with no size limit. A peer that sends a
-  very long line without a newline can make the process allocate without bound. The same
-  applies to the client side of the subprocess transport
-  (`crates/tpt-intellect-remote/src/transport.rs`). A size limit is not yet chosen. Tracked as
-  a housekeeping item in `todo.md`.
+- **Fixed, for review:** the serve loop and the subprocess client previously read lines with
+  no size limit. Both now use `read_bounded_line` with `MAX_LINE_BYTES` (4 MiB, a proposed
+  default). Lines over the limit are refused with `InvalidData`, and the serve loop stops. The
+  reviewer should confirm the fix and look for other unbounded reads of peer input.
 
 ### 2. Subprocess transport and `jev_service`
 - `SubprocessTransport::spawn` runs a configured program and speaks the protocol over its
@@ -62,6 +61,6 @@ reviewer should examine first, and what is already known about each.
 
 ## Before engaging a reviewer
 
-- Choose the size limit for protocol lines (see item 1), so the reviewer tests the fixed
-  behaviour rather than the current one.
+- Confirm the 4 MiB protocol line limit (see item 1), or change `MAX_LINE_BYTES`, so the
+  reviewer tests the final behaviour.
 - Confirm the project owner accepts that FNV digests and missing signatures are known gaps.

@@ -616,7 +616,7 @@ Budgeting:
 
 * [x] Remove the unused imports clippy reports in `tpt-intellect-cache` tests and `src/store.rs` tests. (`cargo clippy --workspace --all-targets` is now warning-free)
 * [x] Push local `master` commits to the remote after review. (`origin/master` is in sync)
-* [ ] Bound the line reads in the remote protocol serve loop and the subprocess client. Both call `read_line` with no size limit, so a peer that never sends a newline can force unbounded allocation. Needs a chosen limit and a test. (`crates/tpt-intellect-remote/src/protocol.rs`, `transport.rs`; `docs/SECURITY_AUDIT_SCOPE.md` item 1)
+* [x] Bound the line reads in the remote protocol serve loop and the subprocess client. Both now use `read_bounded_line` with `MAX_LINE_BYTES` = 4 MiB (a proposed default, which the owner may change). Tests cover the limit, refusal, an unterminated flood, and the serve loop. (`crates/tpt-intellect-remote/src/protocol.rs`, `transport.rs`; `docs/SECURITY_AUDIT_SCOPE.md` item 1)
 * [ ] Commission the external security audit using `docs/SECURITY_AUDIT_SCOPE.md`. Needs an owner and a budget.
 
 ## Workload: Technician Assignment (spec §5)
