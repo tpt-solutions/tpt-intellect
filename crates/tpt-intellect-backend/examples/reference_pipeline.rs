@@ -3,7 +3,9 @@
 //!
 //! Run with: `cargo run -p tpt-intellect-backend --example reference_pipeline`
 
-use tpt_intellect_backend::{BackendSelector, ConstraintSelector, ReferenceBackend, ReferenceConfig};
+use tpt_intellect_backend::{
+    BackendSelector, ConstraintSelector, ReferenceBackend, ReferenceConfig,
+};
 use tpt_intellect_cache::{BackendIdentity, CachePolicy, DecisionCache};
 use tpt_intellect_core::{
     DecisionOutcome, IntelligenceRequest, IntelligenceResponse, StructuredInput, Value,

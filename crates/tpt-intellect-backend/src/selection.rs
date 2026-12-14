@@ -78,8 +78,10 @@ mod tests {
     use crate::error::BackendError;
     use crate::health::Health;
     use crate::reference::{ReferenceBackend, ReferenceConfig};
-    use tpt_intellect_core::{BackendId, DecisionKind, IntelligenceResponse, StructuredInput, Value};
     use std::sync::{Arc, Mutex};
+    use tpt_intellect_core::{
+        BackendId, DecisionKind, IntelligenceResponse, StructuredInput, Value,
+    };
 
     /// A minimal configurable stub for selector behaviour.
     #[derive(Debug)]

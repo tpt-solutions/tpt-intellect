@@ -352,8 +352,10 @@ impl crate::backend::BackendInfo for BrokenBackend {
         static CAPS: std::sync::OnceLock<crate::capability::BackendCapabilities> =
             std::sync::OnceLock::new();
         CAPS.get_or_init(|| {
-            crate::capability::BackendCapabilities::new(tpt_intellect_core::BackendId::new("broken"))
-                .supporting(tpt_intellect_core::DecisionKind::Binary)
+            crate::capability::BackendCapabilities::new(tpt_intellect_core::BackendId::new(
+                "broken",
+            ))
+            .supporting(tpt_intellect_core::DecisionKind::Binary)
         })
     }
 
@@ -369,13 +371,17 @@ impl<T> IntelligenceBackend<T> for BrokenBackend {
     ) -> Result<IntelligenceResponse<T>, BackendError> {
         let decision = match self.violation {
             Violation::WrongKind => tpt_intellect_core::Decision::new(
-                tpt_intellect_core::DecisionOutcome::Score(tpt_intellect_core::Score::new(1.0, 0.0, 10.0)),
+                tpt_intellect_core::DecisionOutcome::Score(tpt_intellect_core::Score::new(
+                    1.0, 0.0, 10.0,
+                )),
                 Confidence::CERTAIN,
             ),
             Violation::ConfidentAbstention => tpt_intellect_core::Decision {
-                outcome: tpt_intellect_core::DecisionOutcome::Abstain(tpt_intellect_core::Abstention {
-                    reason: tpt_intellect_core::AbstentionReason::InsufficientConfidence,
-                }),
+                outcome: tpt_intellect_core::DecisionOutcome::Abstain(
+                    tpt_intellect_core::Abstention {
+                        reason: tpt_intellect_core::AbstentionReason::InsufficientConfidence,
+                    },
+                ),
                 confidence: Confidence::CERTAIN,
             },
             Violation::WrongProvenance => tpt_intellect_core::Decision::new(
@@ -390,20 +396,23 @@ impl<T> IntelligenceBackend<T> for BrokenBackend {
                     .flip
                     .fetch_xor(true, core::sync::atomic::Ordering::Relaxed);
                 tpt_intellect_core::Decision::new(
-                    tpt_intellect_core::DecisionOutcome::Binary(tpt_intellect_core::BinaryDecision {
-                        outcome: if previous {
-                            tpt_intellect_core::BinaryOutcome::True
-                        } else {
-                            tpt_intellect_core::BinaryOutcome::False
+                    tpt_intellect_core::DecisionOutcome::Binary(
+                        tpt_intellect_core::BinaryDecision {
+                            outcome: if previous {
+                                tpt_intellect_core::BinaryOutcome::True
+                            } else {
+                                tpt_intellect_core::BinaryOutcome::False
+                            },
+                            probability: tpt_intellect_core::Probability::ONE,
                         },
-                        probability: tpt_intellect_core::Probability::ONE,
-                    }),
+                    ),
                     Confidence::CERTAIN,
                 )
             }
         };
-        let mut metadata =
-            tpt_intellect_core::ResultMetadata::from_backend(tpt_intellect_core::BackendId::new("broken"));
+        let mut metadata = tpt_intellect_core::ResultMetadata::from_backend(
+            tpt_intellect_core::BackendId::new("broken"),
+        );
         if self.violation == Violation::WrongProvenance {
             metadata = tpt_intellect_core::ResultMetadata::from_backend(
                 tpt_intellect_core::BackendId::new("someone-else"),
