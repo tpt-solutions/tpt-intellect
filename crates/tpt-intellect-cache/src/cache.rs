@@ -432,11 +432,11 @@ impl<T: CanonicalCandidate + Clone> DecisionCache<T> {
 mod tests {
     use super::*;
     use crate::canonical::{CanonicalRequest, CanonicalValue};
+    use std::sync::Mutex as StdMutex;
     use tpt_intellect_core::{
         AbstentionReason, BackendId, BinaryDecision, BinaryOutcome, Confidence, Decision,
         DecisionKind, DecisionOutcome, Probability, ResultMetadata, StructuredInput, Value,
     };
-    use std::sync::Mutex as StdMutex;
 
     fn identity() -> BackendIdentity {
         BackendIdentity::new(BackendId::new("reference")).with_model_version("1.0.0")

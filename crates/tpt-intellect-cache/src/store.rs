@@ -155,12 +155,12 @@ mod tests {
     use super::*;
     use crate::canonical::CanonicalRequest;
     use crate::key::BackendIdentity;
+    use std::time::Duration;
     use tpt_intellect_core::{
         BackendId, BinaryDecision, BinaryOutcome, Confidence, Decision, DecisionKind,
         DecisionOutcome, IntelligenceRequest, IntelligenceResponse, Probability, ResultMetadata,
         Score, StructuredInput, Value,
     };
-    use std::time::Duration;
 
     fn scratch_dir(name: &str) -> PathBuf {
         let unique = SystemTime::now()
@@ -262,7 +262,9 @@ mod tests {
             StructuredInput::new(Value::Text("invoice".into())),
             DecisionKind::Binary,
         )
-        .with_candidates(vec![tpt_intellect_core::Candidate::new("approve".to_owned())]);
+        .with_candidates(vec![tpt_intellect_core::Candidate::new(
+            "approve".to_owned(),
+        )]);
         let mut response = IntelligenceResponse::new(
             Decision::new(
                 DecisionOutcome::Binary(BinaryDecision {
