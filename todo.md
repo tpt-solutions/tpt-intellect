@@ -601,7 +601,7 @@ Budgeting:
 ## Research Follow-ups
 
 * [x] Benchmark the `tpt-infer` adapter on the reference MLP, counting per-call allocations. (`decide` median 886 ns, `benches/infer_adapter.rs`; 11 allocations per call, guarded by `tests/infer_allocations.rs`; `docs/RESEARCH.md` §4)
-* [ ] Set per-decision-type latency budgets and check them against the benchmark. Needs an owner to set the targets. (`docs/RESEARCH.md` §4)
+* [ ] Set per-decision-type latency budgets and check them against the benchmark. Needs an owner to set the targets. Proposed tiers are in `docs/LATENCY_BUDGETS.md`, unapproved. (`docs/RESEARCH.md` §4)
 * [~] Prototype a contextual-bandit backend selector behind the existing selector trait. (context-free UCB1 built as `BanditSelector` in `tpt-intellect-policy/src/bandit.rs`; the contextual version with request features is open; `docs/RESEARCH.md` §8)
 * [x] Log selection context and seed with every learned selection so decisions stay replayable. (UCB1 is deterministic, so no seed is needed; every ordering is logged with its statistics; `docs/RESEARCH.md` §8)
 * [x] Evaluate the learned selector offline against the rule-based selectors before enabling it. (fixed-seed simulation: beats always-cheapest; `docs/RESEARCH.md` §8)
@@ -616,3 +616,5 @@ Budgeting:
 
 * [x] Remove the unused imports clippy reports in `tpt-intellect-cache` tests and `src/store.rs` tests. (`cargo clippy --workspace --all-targets` is now warning-free)
 * [x] Push local `master` commits to the remote after review. (`origin/master` is in sync)
+* [ ] Bound the line reads in the remote protocol serve loop and the subprocess client. Both call `read_line` with no size limit, so a peer that never sends a newline can force unbounded allocation. Needs a chosen limit and a test. (`crates/tpt-intellect-remote/src/protocol.rs`, `transport.rs`; `docs/SECURITY_AUDIT_SCOPE.md` item 1)
+* [ ] Commission the external security audit using `docs/SECURITY_AUDIT_SCOPE.md`. Needs an owner and a budget.
