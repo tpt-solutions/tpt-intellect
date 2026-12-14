@@ -601,3 +601,24 @@ Budgeting:
 * [x] Investigate formal verification of intelligence pipelines. (see `docs/VERIFICATION.md`)
 * [x] Investigate cryptographically verifiable intelligence. (see `docs/VERIFICATION.md`)
 * [x] Investigate zero-knowledge intelligence execution. (see `docs/VERIFICATION.md`)
+
+---
+
+## Research Follow-ups
+
+* [ ] Benchmark the `tpt-infer` adapter on the reference MLP, counting per-call allocations. (`docs/RESEARCH.md` §4)
+* [ ] Set per-decision-type latency budgets and check them against the benchmark. (`docs/RESEARCH.md` §4)
+* [ ] Prototype a contextual-bandit backend selector behind the existing selector trait. (`docs/RESEARCH.md` §8)
+* [ ] Log selection context and seed with every learned selection so decisions stay replayable. (`docs/RESEARCH.md` §8)
+* [ ] Evaluate the learned selector offline against the rule-based selectors before enabling it. (`docs/RESEARCH.md` §8)
+* [ ] Add offline log-loss fitting of ensemble pooling weights. (`docs/RESEARCH.md` §9)
+* [ ] Check calibration on held-out data after fitting ensemble weights. (`docs/RESEARCH.md` §9)
+* [ ] Build a calibrated statistical native backend once labelled decisions exist. (`docs/RESEARCH.md` §1)
+* [ ] Re-run specialist certification on any compressed model artifact before it joins a ladder, cache or ensemble. (`docs/RESEARCH.md` §5)
+* [ ] Define a feature-extraction backend when a concrete multimodal use case exists. (`docs/RESEARCH.md` §7)
+* [ ] Re-check the zkML, formal-verification and diffusion tooling landscape at the next research review. (`docs/RESEARCH.md` §3, §12–14)
+
+## Housekeeping
+
+* [ ] Remove the unused imports clippy reports in `tpt-intellect-cache` tests and one `tpt-intellect-policy` test.
+* [ ] Push local `master` commits to the remote after review.
