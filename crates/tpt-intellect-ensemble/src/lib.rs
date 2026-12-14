@@ -48,9 +48,14 @@
 #![forbid(unsafe_code)]
 
 pub mod ensemble;
+pub mod fit;
 pub mod strategy;
 
 pub use ensemble::{Ensemble, EnsembleError, EnsembleMember, QuorumPolicy};
+pub use fit::{
+    FitConfig, FitError, FitReport, LabelledPool, Platt, expected_calibration_error,
+    fit_log_linear_weights, fit_platt,
+};
 pub use strategy::{
     CombinationStrategy, ConfidenceWeightedAveraging, LogLinearPooling, MemberResponse,
     ProbabilityAveraging, WeightedVoting,
