@@ -17,7 +17,7 @@ use tpt_intellect_core::{BackendId, IntelligenceRequest, RequestConstraints};
 
 /// The eligibility every selector in this module starts from: serving health, decision-kind
 /// support, and the request's constraint satisfaction.
-fn canonically_eligible<T>(
+pub(crate) fn canonically_eligible<T>(
     backend: &(dyn IntelligenceBackend<T> + '_),
     request: &IntelligenceRequest<T>,
 ) -> bool {

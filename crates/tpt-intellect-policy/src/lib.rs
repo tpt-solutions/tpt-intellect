@@ -72,12 +72,14 @@
 #![warn(missing_docs)]
 #![forbid(unsafe_code)]
 
+pub mod bandit;
 pub mod budget;
 pub mod cascade;
 pub mod information;
 pub mod policies;
 pub mod routing;
 
+pub use bandit::{BanditError, BanditSelector, SelectionRecord};
 pub use budget::{Budget, BudgetExhaustion, BudgetLedger, Spent};
 pub use cascade::{Attempt, CachedCascade, Cascade, CascadeOutcome, EscalationGate, describe};
 pub use information::{
