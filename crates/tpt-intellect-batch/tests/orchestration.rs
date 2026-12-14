@@ -38,7 +38,9 @@ fn job_request(job: u64) -> IntelligenceRequest<String> {
     request
 }
 
-fn identity_for(backend: &dyn tpt_intellect_backend::IntelligenceBackend<String>) -> BackendIdentity {
+fn identity_for(
+    backend: &dyn tpt_intellect_backend::IntelligenceBackend<String>,
+) -> BackendIdentity {
     let caps = backend.capabilities();
     BackendIdentity::new(backend.id().clone())
         .with_model(caps.model.clone().unwrap_or_else(|| "unknown".into()))

@@ -147,7 +147,9 @@ mod tests {
     use tpt_intellect_backend::{
         BackendCapabilities, BackendError, BackendInfo, Health, ReferenceBackend, ReferenceConfig,
     };
-    use tpt_intellect_core::{BackendId, DecisionKind, IntelligenceResponse, StructuredInput, Value};
+    use tpt_intellect_core::{
+        BackendId, DecisionKind, IntelligenceResponse, StructuredInput, Value,
+    };
 
     /// A named stub whose kind, locality and health are configurable.
     #[derive(Debug)]

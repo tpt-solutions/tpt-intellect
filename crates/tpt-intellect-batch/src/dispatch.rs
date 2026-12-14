@@ -315,9 +315,9 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Arc;
     use tpt_intellect_backend::{ReferenceBackend, ReferenceConfig};
     use tpt_intellect_core::{DecisionKind, StructuredInput, Value};
-    use std::sync::Arc;
 
     fn backend() -> ReferenceBackend {
         ReferenceBackend::new(ReferenceConfig::default())
