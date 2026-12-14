@@ -166,7 +166,9 @@ pub fn latency_fit(
 mod tests {
     use super::*;
     use core::time::Duration;
-    use tpt_intellect_backend::{BackendCapabilities, BackendError, BackendInfo, Health, QualityTier};
+    use tpt_intellect_backend::{
+        BackendCapabilities, BackendError, BackendInfo, Health, QualityTier,
+    };
     use tpt_intellect_core::{DecisionKind, IntelligenceResponse, StructuredInput, Value};
 
     #[derive(Debug)]

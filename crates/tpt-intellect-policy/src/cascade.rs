@@ -218,12 +218,12 @@ impl<'a, T> Cascade<'a, T> {
                             {
                                 if !gate.permits(request, &response, next.capabilities()) {
                                     return match &response.decision.outcome {
-                                        tpt_intellect_core::DecisionOutcome::Abstain(abstention) => {
-                                            CascadeOutcome::Abstained {
-                                                abstention: abstention.clone(),
-                                                attempts,
-                                            }
-                                        }
+                                        tpt_intellect_core::DecisionOutcome::Abstain(
+                                            abstention,
+                                        ) => CascadeOutcome::Abstained {
+                                            abstention: abstention.clone(),
+                                            attempts,
+                                        },
                                         _ => CascadeOutcome::Answer {
                                             response,
                                             gate_terminated: true,
@@ -445,10 +445,12 @@ mod tests {
             }
             Ok(IntelligenceResponse::new(
                 Decision::new(
-                    tpt_intellect_core::DecisionOutcome::Binary(tpt_intellect_core::BinaryDecision {
-                        outcome: tpt_intellect_core::BinaryOutcome::True,
-                        probability: tpt_intellect_core::Probability::clamped(self.confidence),
-                    }),
+                    tpt_intellect_core::DecisionOutcome::Binary(
+                        tpt_intellect_core::BinaryDecision {
+                            outcome: tpt_intellect_core::BinaryOutcome::True,
+                            probability: tpt_intellect_core::Probability::clamped(self.confidence),
+                        },
+                    ),
                     tpt_intellect_core::Confidence::new(self.confidence).unwrap(),
                 ),
                 tpt_intellect_core::ResultMetadata::from_backend(self.caps.backend.clone()),
@@ -511,7 +513,8 @@ mod tests {
             ScriptedBackend::rung("cheap", 0.99),
             ScriptedBackend::rung("strong", 0.99),
         ]);
-        let policy = ConfidencePolicy::finalize_at(tpt_intellect_core::Confidence::new(0.9).unwrap());
+        let policy =
+            ConfidencePolicy::finalize_at(tpt_intellect_core::Confidence::new(0.9).unwrap());
         let cascade = Cascade::over(&backends, &policy);
         let outcome = cascade.run(&request());
         assert_eq!(outcome.backend_calls(), 1);
@@ -524,7 +527,8 @@ mod tests {
             ScriptedBackend::rung("cheap", 0.5),
             ScriptedBackend::rung("strong", 0.7),
         ]);
-        let policy = ConfidencePolicy::finalize_at(tpt_intellect_core::Confidence::new(0.9).unwrap());
+        let policy =
+            ConfidencePolicy::finalize_at(tpt_intellect_core::Confidence::new(0.9).unwrap());
         let cascade = Cascade::over(&backends, &policy);
         let outcome = cascade.run(&request());
         let CascadeOutcome::Abstained {
@@ -552,7 +556,8 @@ mod tests {
             ),
             ScriptedBackend::rung("fallback", 0.99),
         ]);
-        let policy = ConfidencePolicy::finalize_at(tpt_intellect_core::Confidence::new(0.9).unwrap());
+        let policy =
+            ConfidencePolicy::finalize_at(tpt_intellect_core::Confidence::new(0.9).unwrap());
         let cascade = Cascade::over(&backends, &policy);
         let outcome = cascade.run(&request());
         assert_eq!(outcome.response().unwrap().metadata.backend.0, "fallback");
@@ -599,7 +604,8 @@ mod tests {
             ScriptedBackend::rung("cheap", 0.6),
             ScriptedBackend::rung("strong", 0.95),
         ]);
-        let policy = ConfidencePolicy::finalize_at(tpt_intellect_core::Confidence::new(0.9).unwrap());
+        let policy =
+            ConfidencePolicy::finalize_at(tpt_intellect_core::Confidence::new(0.9).unwrap());
         let ledger = BudgetLedger::new(Budget::unbounded().with_max_cost(1.5));
         let cascade = Cascade::over(&backends, &policy).with_budget(&ledger);
 

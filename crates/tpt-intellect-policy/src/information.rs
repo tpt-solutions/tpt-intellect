@@ -350,7 +350,9 @@ mod tests {
 
         // Non-distributional outcomes fall back to the confidence.
         let scored: Decision<String> = Decision::new(
-            tpt_intellect_core::DecisionOutcome::Score(tpt_intellect_core::Score::new(0.5, 0.0, 1.0)),
+            tpt_intellect_core::DecisionOutcome::Score(tpt_intellect_core::Score::new(
+                0.5, 0.0, 1.0,
+            )),
             Confidence::new(0.5).unwrap(),
         );
         assert!((estimator.expected_information_gain(&scored).bits() - 1.0).abs() < 1e-12);

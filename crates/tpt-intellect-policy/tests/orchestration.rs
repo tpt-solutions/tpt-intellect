@@ -368,8 +368,9 @@ fn routing_selectors_build_policy_shaped_ladders() {
 /// confidence policy under a budget, cache the result.
 #[test]
 fn reduction_routing_cascade_and_cache_compose() {
-    let backend =
-        tpt_intellect_backend::ReferenceBackend::new(tpt_intellect_backend::ReferenceConfig::default());
+    let backend = tpt_intellect_backend::ReferenceBackend::new(
+        tpt_intellect_backend::ReferenceConfig::default(),
+    );
     let backends: Vec<Box<dyn IntelligenceBackend<String>>> = vec![Box::new(backend)];
     let cache = DecisionCache::new(CachePolicy::new());
     let identity = BackendIdentity::new(BackendId::new("reference")).with_model_version("0.1.0");

@@ -13,13 +13,13 @@
 #![allow(missing_docs)]
 
 use criterion::{Criterion, black_box, criterion_group, criterion_main};
+use std::sync::OnceLock;
 use tpt_intellect_backend::{IntelligenceBackend, ReferenceBackend, ReferenceConfig};
 use tpt_intellect_core::{Confidence, IntelligenceRequest, StructuredInput, Value};
 use tpt_intellect_policy::{
     ConfidencePolicy, InformationGain, InformationGainGate, InformationPolicy,
     UncertaintyEstimator, cascade::Cascade,
 };
-use std::sync::OnceLock;
 
 const REQUEST_COUNT: usize = 256;
 const CONFIDENCE_TARGET: f64 = 0.75;
