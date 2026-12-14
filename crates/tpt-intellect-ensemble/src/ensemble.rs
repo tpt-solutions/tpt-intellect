@@ -317,7 +317,10 @@ where
         Ok(usable)
     }
 
-    fn combined_metadata(&self, usable: &[MemberResponse<T>]) -> tpt_intellect_core::ResultMetadata {
+    fn combined_metadata(
+        &self,
+        usable: &[MemberResponse<T>],
+    ) -> tpt_intellect_core::ResultMetadata {
         let roster: Vec<String> = usable
             .iter()
             .map(|member| {
