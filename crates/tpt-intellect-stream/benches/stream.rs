@@ -8,6 +8,7 @@
 #![allow(missing_docs)]
 
 use criterion::{BenchmarkId, Criterion, black_box, criterion_group, criterion_main};
+use std::sync::OnceLock;
 use tpt_intellect_backend::{
     BackendCapabilities, BackendError, BackendInfo, Health, IntelligenceBackend,
 };
@@ -16,7 +17,6 @@ use tpt_intellect_core::{
     IntelligenceRequest, IntelligenceResponse, Probability, ResultMetadata, StructuredInput, Value,
 };
 use tpt_intellect_stream::{Reading, StreamConfig, StreamProcessor};
-use std::sync::OnceLock;
 
 #[derive(Debug)]
 struct BenchDetector {

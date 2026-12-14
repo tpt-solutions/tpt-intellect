@@ -150,7 +150,8 @@ fn telemetry_flows_through_windowed_anomaly_detection() {
         for decision in stream.drain() {
             decisions += 1;
             if let Ok(response) = &decision.outcome {
-                if let tpt_intellect_core::DecisionOutcome::Binary(binary) = &response.decision.outcome
+                if let tpt_intellect_core::DecisionOutcome::Binary(binary) =
+                    &response.decision.outcome
                 {
                     if binary.outcome == BinaryOutcome::True {
                         anomalies += 1;
