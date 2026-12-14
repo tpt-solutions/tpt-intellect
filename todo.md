@@ -606,7 +606,7 @@ Budgeting:
 
 ## Research Follow-ups
 
-* [ ] Benchmark the `tpt-infer` adapter on the reference MLP, counting per-call allocations. (`docs/RESEARCH.md` §4)
+* [~] Benchmark the `tpt-infer` adapter on the reference MLP, counting per-call allocations. (benchmark done: `decide` median 886 ns, `crates/tpt-intellect-remote/benches/infer_adapter.rs`; allocation counting still open; `docs/RESEARCH.md` §4)
 * [ ] Set per-decision-type latency budgets and check them against the benchmark. (`docs/RESEARCH.md` §4)
 * [ ] Prototype a contextual-bandit backend selector behind the existing selector trait. (`docs/RESEARCH.md` §8)
 * [ ] Log selection context and seed with every learned selection so decisions stay replayable. (`docs/RESEARCH.md` §8)

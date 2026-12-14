@@ -5,8 +5,10 @@ item is answered the same way: what the workspace does today, what the investiga
 would require, and what is deliberately deferred.
 
 These are **desk investigations**. They draw on the spec, the existing crates, and recent
-literature. No prototype was built for items 1–9, so no performance numbers are claimed here.
-Where a claim depends on current tooling, it is marked as a point to re-check.
+literature. No prototype was built for items 1–9. The one measurement (item 4, the infer
+adapter's `decide` latency) is a Criterion benchmark, and it is the only performance number
+in the document. Where a claim depends on current tooling, it is marked as a point to
+re-check.
 
 Items 10–14 are answered by existing findings in the code and in
 [`VERIFICATION.md`](VERIFICATION.md) and are summarised below with links.
@@ -75,16 +77,24 @@ allocation, serialisation and the trait boundary. [`PERFORMANCE.md`](PERFORMANCE
 records allocation discipline and the `simd_probe` result (about a 3.9× speedup from loop
 restructuring, with no `unsafe`).
 
-The `tpt-infer` adapter currently allocates `Vec<f32>` per call. That is acceptable for
-prototyping and is the first thing to measure.
+The `tpt-infer` adapter already reuses a pre-allocated 64 KiB arena for the forward pass. It
+still allocates per call: the feature vector, a copy of the output tensor, the softmax
+vectors, and the response.
+
+**Measured** (`cargo bench -p tpt-intellect-remote --features infer --bench infer_adapter`,
+Criterion, optimised build, Windows): one `decide` on the reference 4→3→2 MLP takes a median
+of **886 ns** (interval 874–900 ns). This is end-to-end through the backend trait, including
+request handling and response construction. Allocation counts have not been measured.
 
 **Recommendation:**
 1. Set a latency budget per decision type (spec §8 already has a latency field on requests).
-2. Benchmark the infer adapter on the reference MLP, with per-call allocation counted.
+   The measured 886 ns is a baseline for the reference model only.
+2. Count per-call allocations on the infer adapter, to find out whether the per-call
+   allocations matter at this latency.
 3. If the budget is missed, the levers in order are: pre-allocated buffers, the existing
    cache and cascade (avoid calling the model at all), then backend-side optimisation.
 
-**Deferred:** no numbers have been measured for this item.
+**Deferred:** per-call allocation counting, and budgets per decision type.
 
 ## 5. Model compression
 
