@@ -2,6 +2,7 @@
 //! oversized inputs, pathological nesting, wrong-shaped requests, invented candidates —
 //! must be rejected with typed errors, never panic, never reach a backend.
 
+use std::sync::Arc;
 use tpt_intellect_backend::{
     BackendCapabilities, BackendError, BackendInfo, Health, IntelligenceBackend,
 };
@@ -11,7 +12,6 @@ use tpt_intellect_core::{
     StructuredInput, Value,
 };
 use tpt_intellect_guards::{Guarded, Limits, validate_response};
-use std::sync::Arc;
 
 /// A well-behaved backend that records what actually reached it.
 #[derive(Debug)]
@@ -62,10 +62,12 @@ impl IntelligenceBackend<String> for Recorder {
                 outcome: BinaryOutcome::True,
                 probability: Probability::new(0.9).unwrap(),
             }),
-            DecisionKind::Choice => DecisionOutcome::Choice(tpt_intellect_core::CategoricalChoice {
-                chosen: request.candidates[0].value.clone(),
-                distribution: vec![(request.candidates[0].value.clone(), Probability::ONE)],
-            }),
+            DecisionKind::Choice => {
+                DecisionOutcome::Choice(tpt_intellect_core::CategoricalChoice {
+                    chosen: request.candidates[0].value.clone(),
+                    distribution: vec![(request.candidates[0].value.clone(), Probability::ONE)],
+                })
+            }
             _ => DecisionOutcome::Binary(BinaryDecision {
                 outcome: BinaryOutcome::True,
                 probability: Probability::new(0.9).unwrap(),

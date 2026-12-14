@@ -97,7 +97,9 @@ impl IntelligenceBackend<String> for ScriptedBackend {
         }
         let outcome = if self.malformed {
             // A binary question answered with a score: malformed output.
-            tpt_intellect_core::DecisionOutcome::Score(tpt_intellect_core::Score::new(0.5, 0.0, 1.0))
+            tpt_intellect_core::DecisionOutcome::Score(tpt_intellect_core::Score::new(
+                0.5, 0.0, 1.0,
+            ))
         } else {
             tpt_intellect_core::DecisionOutcome::Binary(tpt_intellect_core::BinaryDecision {
                 outcome: tpt_intellect_core::BinaryOutcome::True,
