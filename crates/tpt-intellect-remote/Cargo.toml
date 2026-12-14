@@ -30,6 +30,7 @@ tpt-intellect-cache = { workspace = true }
 tpt-intellect-policy = { workspace = true }
 tpt-intellect-ensemble = { workspace = true }
 criterion = { workspace = true }
+tpt-intellect-test-support = { path = "../tpt-intellect-test-support" }
 
 [features]
 default = []
@@ -44,6 +45,11 @@ required-features = ["serde"]
 [[test]]
 name = "infer_adapter"
 path = "tests/infer_adapter.rs"
+required-features = ["infer"]
+
+[[test]]
+name = "infer_allocations"
+path = "tests/infer_allocations.rs"
 required-features = ["infer"]
 
 [[bench]]
